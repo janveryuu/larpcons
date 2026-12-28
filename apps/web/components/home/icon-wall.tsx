@@ -1,13 +1,20 @@
 "use client"
 
 import Link from "next/link"
-import { useDeferredValue, useRef, useState } from "react"
+import { useDeferredValue, useEffect, useRef, useState, type CSSProperties } from "react"
+import { useInView } from "motion/react"
 import { playIcon } from "@larpcons/react"
 import { buttonClass } from "@/components/button"
 import { Glyph, Icon } from "@/components/glyph"
 import { findIcons, ICONS, STYLES } from "@/lib/icons"
+import { COLLECTIONS } from "@/lib/collections"
 import { setLook, useLook, useStep } from "@/lib/look"
 import { usePack } from "@/lib/use-pack"
+import { useStill } from "@/lib/use-still"
+
+// The two neutral collections would disappear into the page.
+const LIGHTS = COLLECTIONS.filter((c) => c.name !== "Navigation" && c.name !== "Status")
+const light = (i: number) => LIGHTS[(i * 5 + Math.floor(i / 7)) % LIGHTS.length]!
 
 /** Every icon in the set. Pointing at one sends a small wave through its neighbours. */
 export function IconWall() {
@@ -35,6 +42,20 @@ export function IconWall() {
       }
     }
   }
+
+  // The first time the wall comes into view, one wave of colour runs across it.
+  const still = useStill()
+  const seen = useInView(grid, { once: true, amount: 0.2 })
+  useEffect(() => {
+    const box = grid.current
+    if (!seen || still || !box) return
+    const columns = getComputedStyle(box).gridTemplateColumns.split(" ").length
+    box.querySelectorAll<HTMLElement>(".wall-cell").forEach((cell, i) => {
+      const delay = (Math.floor(i / columns) + (i % columns)) * 48
+      const { color, ink } = light(i)
+      cell.animate([{ background: color, color: ink }, { background: color, color: ink, offset: 0.2 }, { background: "transparent" }], { duration: 800, delay, easing: "ease-out" })
+    })
+  }, [seen, still])
 
   return (
     <section aria-labelledby="wall" className="border-b">
@@ -72,7 +93,7 @@ export function IconWall() {
         </div>
       </div>
       <div className="overflow-hidden border-t">
-        <ul ref={grid} data-few={query ? "" : undefined} className={query ? "grid grid-cols-[repeat(auto-fit,minmax(72px,112px))] justify-center" : "-mr-px -mb-px grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-12 2xl:grid-cols-16"}>
+        <ul ref={grid} data-few={query ? "" : undefined} className={query ? "grid grid-cols-[repeat(auto-fit,minmax(72px,112px))] justify-center" : "wall-grid -mr-px -mb-px grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-12 2xl:grid-cols-16"}>
           {found.map((icon, i) => (
             <li key={icon.name} className={!query && i >= 50 ? "max-sm:hidden" : undefined}>
               <Link
@@ -81,7 +102,8 @@ export function IconWall() {
                 aria-label={icon.name.replace(/-/g, " ")}
                 onPointerEnter={(e) => e.pointerType === "mouse" && wave(i, 1.5)}
                 onFocus={() => wave(i, 0)}
-                className="grid aspect-square place-items-center border-r border-b transition-colors duration-150 in-data-few:-mr-px in-data-few:border-l hover:bg-foreground hover:text-background focus-visible:outline-offset-[-3px]"
+                className="wall-cell grid aspect-square place-items-center border-r border-b in-data-few:-mr-px in-data-few:border-l focus-visible:outline-offset-[-3px]"
+                style={{ "--c": light(i).color, "--ink": light(i).ink } as CSSProperties}
               >
                 <Glyph paths={pack[icon.name]!} variant={drawn} size="34%" />
               </Link>

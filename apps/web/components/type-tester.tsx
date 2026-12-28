@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState, type CSSProperties } from "react"
-import { setLook, useLook } from "@/lib/look"
+import { setLook, useRound } from "@/lib/look"
 
 const LINES = ["Type over this", "Ship it on Friday", "Señor Q bought 26 figs", "Rounder, sharper, yours"]
 
@@ -18,7 +18,7 @@ function Slide({ className = "", label, value, min, max, onChange }: { className
 
 /** A line anyone can type in. It starts as real text, so it reads fine before scripts load. */
 export function TypeTester({ size = "clamp(52px, 12.6vw, 208px)" }: { size?: string }) {
-  const { round } = useLook()
+  const round = useRound()
   const [weight, setWeight] = useState(520)
   const box = useRef<HTMLDivElement>(null)
   const turn = useRef(0)

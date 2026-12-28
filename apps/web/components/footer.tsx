@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { FooterName } from "@/components/footer-name"
 import { NAV, SITE } from "@/lib/site"
 
 const MORE = [
@@ -24,9 +25,7 @@ export function Footer() {
         ))}
       </div>
       <div aria-hidden className="wrap overflow-hidden">
-        <p className="display -mb-[0.12em] text-center leading-[0.86] select-none" style={{ fontSize: "min(23.6vw, 362px)" }}>
-          {SITE.name.toLowerCase()}
-        </p>
+        <FooterName />
       </div>
     </footer>
   )

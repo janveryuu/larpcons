@@ -34,12 +34,14 @@ function ThemeButton() {
 export function Header() {
   const path = usePathname()
   const [open, setOpen] = useState(false)
+  const [toHome, setToHome] = useState(false)
   const here = (href: string): boolean => path === href || path.startsWith(`${href}/`)
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/88 backdrop-blur-md">
       <div className="wrap flex h-16 items-center gap-2 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-0">
-        <Link href="/" className="display mr-auto flex h-11 items-center justify-self-start text-[23px] tracking-[-0.03em] md:mr-0">
+        {/* The homepage is the heaviest page, so it only loads ahead when someone points at the name. */}
+        <Link href="/" prefetch={toHome ? null : false} onPointerEnter={() => setToHome(true)} onFocus={() => setToHome(true)} className="display mr-auto flex h-11 items-center justify-self-start text-[23px] tracking-[-0.03em] md:mr-0">
           {SITE.name.toLowerCase()}
         </Link>
         <nav aria-label="Main" className="hidden md:block">

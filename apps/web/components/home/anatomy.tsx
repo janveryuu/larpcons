@@ -56,7 +56,7 @@ export function Anatomy() {
             </Layer>
             {[PATHS.filter((p) => p[1]), PATHS.filter((p) => !p[1])].map((paths, i) => (
               <Layer key={i} index={i + 1} open={open}>
-                <svg viewBox="0 0 24 24" fill="currentColor" className="size-full">{paths.map(([d, back]) => <path key={d} d={d} opacity={back ? 0.38 : 1} />)}</svg>
+                <svg viewBox="0 0 24 24" fill="currentColor" className="size-full text-[#ff5a2b]">{paths.map(([d, back]) => <path key={d} d={d} opacity={back ? 0.38 : 1} />)}</svg>
               </Layer>
             ))}
           </motion.div>

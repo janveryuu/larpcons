@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Code } from "@/components/code"
 import { Command } from "@/components/copy"
 import { PageHead } from "@/components/page-head"
+import invoice from "@/lib/generated/invoice.json"
 import { SITE } from "@/lib/site"
 import { SKILLS } from "@/lib/skills"
 
@@ -10,16 +11,8 @@ export const metadata: Metadata = {
   description: "Three skills for coding agents: draw a matching icon, choose the right motion, and review an interface before it ships.",
 }
 
-const CHECK = ` ok   3 parts
- ok   has a front part and a back part
- ok   round 0.6: closest edge is 1.60 away (at least 0.4)
- ok   round 0.6: longest side 20.8 (17 to 23)
- ok   round 0.6: gap sheet to total is 1.35 (1.35)
- ok   round 0.6: gap stub to total is 1.35 (1.35)
- ok   round 0.6: stub is 3.11 at its thinnest (at least 1.2)
-
-PASS  invoice follows the rules at every roundness.`
-
+// What the checker really prints for the example that ships with the skill. scripts/prepare.mjs runs it.
+const CHECK = invoice.lines.map((line, i, all) => (i === all.length - 1 ? `\nPASS  ${line}` : ` ok   ${line}`)).join("\n")
 
 export default function SkillsPage() {
   return (

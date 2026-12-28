@@ -22,7 +22,7 @@ async function part(name, options, run) {
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/Reduced Motion/.test(m.text()) && problems.push(m.text().slice(0, 300)))
   page.on("pageerror", (e) => problems.push(String(e).slice(0, 300)))
   const open = async (path) => { await page.goto(base + path, { waitUntil: "load", timeout: 30000 }); await live(page); await page.waitForTimeout(300) }
-  try { await run(page, open) } catch (e) { is(`${name} finished`, false, String(e).split("\n").slice(0, 3).join(" ")) }
+  try { await run(page, open) } catch (e) { is(`${name} finished`, false, String(e).split("\n").slice(0, 12).join(" ")) }
   is(`${name}: no console errors`, problems.length === 0, problems)
   await context.close()
 }
@@ -31,18 +31,69 @@ const theme = (page) => page.evaluate(() => getComputedStyle(document.documentEl
 const clip = (page) => page.evaluate(() => navigator.clipboard.readText())
 const moving = (page, selector) => page.evaluate((s) => [...document.querySelectorAll(s)].reduce((n, el) => n + el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length, 0), selector)
 
+/** Scrolls like a wheel does, so scroll animations see every step. */
+const glide = async (page, to, steps = 12) => { const from = await page.evaluate(() => scrollY); for (let i = 1; i <= steps; i++) { await page.evaluate((y) => scrollTo(0, y), from + ((to - from) * i) / steps); await page.waitForTimeout(30) } await page.waitForTimeout(200) }
+
+await part("machine", {}, async (page, open) => {
+  await open("/")
+  const screen = (name) => page.getByRole("link", { name: new RegExp(`^Open ${name}`) })
+  const shown = async (name) => { try { await screen(name).waitFor({ timeout: 5000 }); return true } catch { return false } }
+  is("the console loads a cartridge by itself", await shown("Cards"))
+  await page.getByRole("button", { name: /^Lists,/ }).click()
+  is("a key loads its collection", await shown("Lists"))
+  await page.keyboard.press("p")
+  is("so does the real keyboard", await shown("Pickers"))
+  for (const k of "laro") await page.keyboard.press(k)
+  is("the last of many keys wins", (await shown("Overlays")) && (await page.getByRole("link", { name: /^Open / }).count()) === 1)
+  is("the page takes the colour", (await page.evaluate(() => document.documentElement.style.getPropertyValue("--loaded"))) === "#ff86b8")
+  await page.waitForTimeout(400) // the console bounces when a cartridge lands
+  await page.getByRole("button", { name: "Pause the screen" }).click(); await page.waitForTimeout(150)
+  is("the screen can be paused", (await moving(page, "main a[href='/motion?group=overlays']")) === 0)
+  await page.getByRole("button", { name: "Play the screen" }).click(); await page.waitForTimeout(150)
+  is("and played", (await moving(page, "main a[href='/motion?group=overlays']")) > 0)
+  const sound = page.getByRole("button", { name: "Sound" })
+  is("sound starts off", (await sound.getAttribute("aria-pressed")) === "false")
+  await sound.click(); is("sound turns on", (await sound.getAttribute("aria-pressed")) === "true"); await sound.click()
+  for (const k of "larpcons") { await page.keyboard.press(k); await page.waitForTimeout(40) }
+  is("spelling the name starts the party", await page.getByText("You know how to spell it").isVisible())
+  is("the party ends", await shown("Status"))
+  await screen("Status").click(); await page.waitForURL("**/motion?group=status")
+  is("the screen opens the collection", true)
+})
+
+await part("scroll", {}, async (page, open) => {
+  await open("/"); await page.getByRole("link", { name: /^Open Cards/ }).waitFor()
+  const head = page.getByRole("slider", { name: "Roundness" }).first()
+  is("the tour starts sharp", (await head.inputValue()) === "0", await head.inputValue())
+  const wide = () => page.locator("main a[href='/motion?group=cards']").evaluate((el) => el.getBoundingClientRect().width)
+  const before = await wide(); await glide(page, 480)
+  is("the screen grows as you scroll", (await wide()) > before * 1.6, [before, await wide()])
+  is("the hero holds still meanwhile", (await page.locator(".hero-stage").evaluate((el) => Math.round(el.getBoundingClientRect().top))) === 64)
+  const y = await page.locator(".library ul li").first().evaluate((el) => el.getBoundingClientRect().top + scrollY)
+  await glide(page, y - 760)
+  const tile = page.locator(".library ul li > div").first()
+  const flying = await tile.evaluate((el) => el.style.transform); await glide(page, y - 200)
+  is("tiles fly in and land flat", flying.includes("rotate") && (await tile.evaluate((el) => el.style.transform)) === "none", [flying, await tile.evaluate((el) => el.style.transform)])
+  await page.locator(".library").getByRole("button", { name: "Start" }).first().scrollIntoViewIfNeeded()
+  const morph = await page.locator(".morph-track").evaluate((el) => el.getBoundingClientRect().top + scrollY - 64)
+  const word = () => page.evaluate(() => { const el = document.elementFromPoint(innerWidth / 2, innerHeight / 2 + 32)?.closest("div.absolute")?.querySelector("p"); return el ? `${el.textContent} ${el.style.fontVariationSettings}` : "" })
+  const words = []; for (const at of [0, 800, 1500]) { await glide(page, morph + at); words.push(await word()) }
+  is("letters go from sharp to round", /^sharp "ROND" 0/.test(words[0]) && /^soft/.test(words[1]) && /^round "ROND" (9|100)/.test(words[2]), words)
+  const ask = await page.locator("#skills").evaluate((el) => el.getBoundingClientRect().top + scrollY); await glide(page, ask - 80); await page.waitForTimeout(500)
+  is("the request is typed and answered", await page.getByText("invoice follows the rules at every roundness.", { exact: true }).isVisible())
+  await glide(page, 1e6); await page.waitForTimeout(1200)
+  is("the tour ends round", (await head.inputValue()) === "100", await head.inputValue())
+  is("the name lands", (await page.locator(".footer-letter").evaluateAll((all) => all.every((el) => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m42) < 2))))
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300)
+  await head.focus(); await page.keyboard.press("End"); await glide(page, 900)
+  is("a choice ends the tour", (await head.inputValue()) === "100" && (await page.locator(".stop").first().evaluate((el) => getComputedStyle(el).getPropertyValue("--rond").trim())) === "100")
+})
+
 await part("home", {}, async (page, open) => {
   await open("/")
-  const out = page.locator("output[for=roundness]")
-  await page.waitForTimeout(700)
-  const seen = new Set()
-  for (let i = 0; i < 14; i++) { seen.add(await out.innerText()); await page.waitForTimeout(170) }
-  is("hero demonstrates the slider", seen.size > 5, [...seen])
-  await page.waitForTimeout(900)
-  is("hero returns to 60", (await out.innerText()) === "60", await out.innerText())
-  await page.locator("#roundness").focus()
+  await page.locator("#dial").focus()
   await page.keyboard.press("End")
-  is("End key sets roundness to 100", (await rond(page)) === 100, await rond(page))
+  is("the dial sets roundness to 100", (await rond(page)) === 100, await rond(page))
   await page.waitForTimeout(350)
   await page.reload(); await page.waitForTimeout(400)
   is("roundness survives a reload", (await rond(page)) === 100, await rond(page))
@@ -208,8 +259,11 @@ await part("motion2", {}, async (page, open) => {
 
 await part("still", { reducedMotion: "reduce" }, async (page, open) => {
   await open("/")
-  await page.waitForTimeout(1200)
-  is("hero stays still with less motion", (await page.locator("output[for=roundness]").innerText()) === "60")
+  await page.getByRole("link", { name: /^Open Cards/ }).waitFor()
+  is("the screen stays still with less motion", (await moving(page, "section[aria-label=Larpcons]")) === 0)
+  const size = () => page.locator("main a[href='/motion?group=cards']").evaluate((el) => el.getBoundingClientRect().width)
+  const wide = await size(); await glide(page, 300); is("nothing zooms with less motion", (await size()) === wide)
+  is("all three shapes show side by side", await page.evaluate(() => ["sharp", "soft", "round"].every((w) => [...document.querySelectorAll("main p")].some((p) => p.textContent === w))))
   await page.locator("section[aria-labelledby=wall] li").nth(20).hover(); await page.waitForTimeout(150)
   is("icons stay still with less motion", (await moving(page, "section[aria-labelledby=wall] ul")) === 0)
   await open("/motion/line-reveal")
@@ -354,7 +408,7 @@ const OBJECTS = {
     await page.waitForTimeout(900); await cord.click({ force: true }); is("so does a press", await soon(page, async () => (await cord.getAttribute("aria-checked")) === "true"))
   },
   matchbox: async (page, is, main) => {
-    const box = main.getByRole("button", { name: "Tools", exact: true })
+    const box = main.getByRole("button", { name: /^Tools/ })
     await box.click(); await page.waitForTimeout(700)
     await main.getByRole("button", { name: "Camera", exact: true }).click(); is("the drawer can be used", await main.getByText("Camera picked").isVisible())
     await drag(page, box, 0, -140); is("pushing closes it", (await box.getAttribute("aria-expanded")) === "false")
@@ -439,7 +493,7 @@ for (let n = 0; n < 4; n++) {
   })
 }
 await part("wall", {}, async (page, open) => {
-  await open("/motion?group=enter")
+  await open("/motion?group=pickers")
   const cells = page.locator("main ul > li:has(a[href^='/motion/'])")
   is("a group can be linked to", (await soon(page, async () => (await cells.count()) < 15)), await cells.count())
   await page.getByRole("button", { name: "All", exact: true }).click(); is("All shows 39", (await cells.count()) === 39, await cells.count())

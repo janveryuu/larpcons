@@ -1,120 +1,113 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties } from "react"
-import { animate } from "motion/react"
-import type { IconPath } from "@larpcons/react"
-import Link from "next/link"
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
+import { motion, useInView, useMotionValueEvent, useScroll, useTransform } from "motion/react"
 import { ButtonLink } from "@/components/button"
-import { Command } from "@/components/copy"
-import { Glyph } from "@/components/glyph"
-import { faces } from "@/components/home/faces"
-import { LiveIcon } from "@/components/live-icon"
-import softDuo from "@/lib/generated/soft-duo.json"
-import type * as Live from "@/lib/live"
+import { Machine } from "@/components/home/machine"
+import room from "@/components/home/machine.module.css"
+import { Stop } from "@/components/home/stop"
+import { COLLECTIONS, type Collection } from "@/lib/collections"
 import { COMPONENTS } from "@/lib/components"
-import { ROUND, setLook, useLook } from "@/lib/look"
-import { SITE } from "@/lib/site"
-import { SlabStack } from "@/registry/motion/slab-stack"
+import { setTour } from "@/lib/look"
+import { useStill } from "@/lib/use-still"
 
-const SHOWN = ["bell", "folder", "camera", "calendar", "heart", "lock", "music", "gift", "home"] as const
-const baked = softDuo as unknown as Record<string, IconPath[]>
+const FULL = 0.62 // By this share of the pinned scroll the screen has become the page
+const clamp = (v: number): number => Math.min(1, Math.max(0, v))
 
 export function Hero() {
-  const { round } = useLook()
-  const [engine, setEngine] = useState<typeof Live>()
-  const [show, setShow] = useState<number | null>(null)
-  const running = useRef<{ stop: () => void }>(undefined)
+  const still = useStill()
+  const track = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const screen = useRef<HTMLDivElement>(null)
+  const fit = useRef({ x: 0, y: 0, scale: 1, origin: "50% 50%" })
+  const [loaded, setLoaded] = useState<Collection | null>(null)
+  const [awake, setAwake] = useState(true)
+  const seen = useInView(stage, { once: true, amount: 0.3 })
+  const { scrollYProgress: p } = useScroll({ target: track, offset: ["start start", "end end"] })
+  const page = useScroll()
 
+  // One key presses itself, so the machine shows what it does.
   useEffect(() => {
-    let gone = false
-    import("@/lib/live").then((live) => {
-      if (gone) return
-      setEngine(live)
-      // Once per visit the control demonstrates itself: rounder, sharper, back to where it was.
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches || sessionStorage.getItem("hero")) return
-      sessionStorage.setItem("hero", "1")
-      const from = Number(getComputedStyle(document.documentElement).getPropertyValue("--rond")) || ROUND
-      running.current = animate(0, 1, {
-        delay: 0.7,
-        duration: 2.4,
-        ease: "linear",
-        onUpdate: (t) => {
-          const stops = [from, 100, 0, from]
-          const at = Math.min(2.999, t * 3)
-          const k = at % 1
-          const eased = k * k * (3 - 2 * k)
-          const i = Math.floor(at)
-          setShow(stops[i]! + (stops[i + 1]! - stops[i]!) * eased)
-        },
-        onComplete: () => setShow(null),
-      })
-    }).catch(() => undefined) // The baked icons stay in place.
-    return () => {
-      gone = true
-      running.current?.stop()
+    if (!seen) return
+    const timer = setTimeout(() => setLoaded((now) => now ?? COLLECTIONS[4]), 900)
+    return () => clearTimeout(timer)
+  }, [seen])
+  // The colour of the cartridge is the colour of the section you scroll into.
+  useEffect(() => {
+    const root = document.documentElement
+    if (loaded) {
+      root.style.setProperty("--loaded", loaded.color)
+      root.style.setProperty("--loaded-ink", loaded.ink)
     }
-  }, [])
+  }, [loaded])
 
-  const at = show ?? round
-  const pick = (value: number): void => {
-    running.current?.stop()
-    setShow(null)
-    setLook({ round: value })
-  }
-  const fill = `calc(${at}% + ${(0.5 - at / 100) * 34}px)`
+  useMotionValueEvent(page.scrollYProgress, "change", (v) => setTour(Math.round(clamp(v) * 100)))
+  useEffect(() => {
+    setTour(Math.round(clamp(page.scrollYProgress.get()) * 100))
+    return () => setTour(null)
+  }, [page.scrollYProgress])
+
+  // Where the screen sits, and how much it has to grow to cover the window.
+  const measure = useCallback(() => {
+    const box = stage.current
+    const glass = screen.current
+    if (!box || !glass) return
+    let x = glass.offsetWidth / 2
+    let y = glass.offsetHeight / 2
+    for (let el: HTMLElement | null = glass; el && el !== box; el = el.offsetParent as HTMLElement | null) {
+      x += el.offsetLeft
+      y += el.offsetTop
+    }
+    const zoom = box.querySelector<HTMLElement>("[data-zoom]")!
+    fit.current = {
+      x: box.offsetWidth / 2 - x,
+      y: box.offsetHeight / 2 - y,
+      scale: Math.max(box.offsetWidth / glass.offsetWidth, box.offsetHeight / glass.offsetHeight) * 1.12,
+      origin: `${x - zoom.offsetLeft}px ${y - zoom.offsetTop}px`,
+    }
+    zoom.style.transformOrigin = fit.current.origin
+  }, [])
+  useEffect(() => {
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(stage.current!)
+    return () => watch.disconnect()
+  }, [measure])
+
+  useMotionValueEvent(p, "change", (v) => setAwake(v < 0.3))
+
+  const transform = useTransform(p, (v) => {
+    const t = clamp(v / FULL)
+    if (still || t === 0) return "none"
+    const move = t * t * (3 - 2 * t)
+    const { x, y, scale } = fit.current
+    return `translate3d(${x * move}px, ${y * move}px, 0) scale(${scale ** (t ** 1.5)})`
+  })
+  const away = useTransform(p, (v) => (still ? 1 : 1 - clamp(v / 0.2)))
+  const lift = useTransform(p, (v) => (still ? 0 : -90 * clamp(v / 0.24)))
+  const flood = useTransform(p, (v) => (still ? 0 : clamp((v - FULL * 0.76) / (FULL * 0.22))))
 
   return (
-    <section
-      className="border-b"
-      style={{ "--rond": at, "--radius": "calc(var(--rond) * 0.2px)", fontVariationSettings: '"ROND" var(--rond)' } as CSSProperties}
-    >
-      <div className="wrap pt-[clamp(32px,3.2vw,56px)] text-center">
-        <h1 className="display text-[clamp(42px,6.4vw,112px)]">
-          <span className="rise block">Icons, type and motion</span>
-          <span className="rise block" style={{ "--i": 1 } as CSSProperties}>that share one shape</span>
-        </h1>
-        <div className="grid gap-6 pt-[clamp(20px,1.8vw,30px)] pb-2 lg:items-end justify-items-center">
-          <p className="lead max-w-[66ch]">
-            125 animated icons, two typefaces, {COMPONENTS.length} motion components and three agent skills. Free and open source. Move the slider and everything changes together, this page included.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row max-sm:w-full">
-            <ButtonLink href="/icons">Browse icons</ButtonLink>
-            <Command text={`npm install ${SITE.package}`} className="sm:w-[300px]" />
-          </div>
+    <Stop at={0}>
+      <section ref={track} aria-label="Larpcons" className="hero-track relative">
+        <div ref={stage} className="hero-stage flex flex-col overflow-clip">
+          <motion.div style={{ opacity: away, y: lift }} className="wrap relative z-1 shrink-0 pt-[clamp(20px,3.4svh,44px)] text-center">
+            <h1 className="display text-[clamp(38px,min(6.2vw,10.4svh),104px)] md:portrait:text-[8.6vw]">
+              <span className="rise block">Icons, type and motion</span>
+              <span className="rise block" style={{ "--i": 1 } as CSSProperties}>that share one shape</span>
+            </h1>
+            <p className="lead mx-auto mt-[clamp(12px,1.8svh,20px)] max-w-[58ch]">125 animated icons, two typefaces, {COMPONENTS.length} components and three agent skills. Free and open source.</p>
+            <div className="mt-[clamp(14px,2svh,22px)] flex flex-wrap justify-center gap-3">
+              <ButtonLink href="/motion">Browse components</ButtonLink>
+              <ButtonLink href="/icons" kind="quiet">Browse icons</ButtonLink>
+            </div>
+          </motion.div>
+          <motion.div data-zoom style={{ transform }} className={`${room.room} mx-auto mt-[clamp(8px,2svh,24px)] mb-[clamp(10px,2.4svh,28px)] min-h-0 w-full max-w-[1240px] flex-1`}>
+            <Machine loaded={loaded} onLoad={setLoaded} screen={screen} awake={awake} />
+          </motion.div>
+          <motion.div aria-hidden style={{ opacity: flood }} className="pointer-events-none absolute inset-0 z-2 bg-(--loaded)" />
         </div>
-      </div>
-
-      <div className="wrap grid justify-items-center overflow-x-clip pb-6">
-        <SlabStack
-          label="What is inside"
-          linkAs={Link}
-          size={0.8}
-          defaultActive={1}
-          slabs={faces(
-            <div className="grid size-full grid-cols-3 place-items-center p-7">
-              {SHOWN.map((name) => <span key={name} className="size-[54px]">{engine ? <LiveIcon parts={engine.drawDuo(name, at / 100)} gap={engine.GAP} /> : <Glyph paths={baked[name]!} size="100%" />}</span>)}
-            </div>,
-          )}
-        />
-      </div>
-
-      <div className="border-t">
-        <div className="wrap grid grid-cols-[auto_1fr_auto] items-center gap-x-5 py-3 sm:gap-x-8 sm:py-5">
-          <label htmlFor="roundness" className="display text-[clamp(22px,2vw,30px)]">Roundness</label>
-          <input
-            id="roundness"
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(at)}
-            onPointerDown={() => running.current?.stop()}
-            onChange={(e) => pick(Number(e.target.value))}
-            className="range"
-            style={{ "--fill": fill, "--thumb": "34px" } as CSSProperties}
-          />
-          <output htmlFor="roundness" className="display w-[2.1em] text-right text-[clamp(28px,3.4vw,52px)] tabular-nums">{Math.round(at)}</output>
-        </div>
-      </div>
-    </section>
+      </section>
+    </Stop>
   )
 }

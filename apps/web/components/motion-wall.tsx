@@ -3,14 +3,15 @@
 import { DemoCell } from "@/components/demo-cell"
 import { Button } from "@/components/button"
 import { Icon } from "@/components/glyph"
-import { COMPONENTS, GROUPS } from "@/lib/components"
+import { COLLECTIONS } from "@/lib/collections"
+import { COMPONENTS } from "@/lib/components"
 import { useQuery } from "@/lib/use-query"
 
 /** Every component, narrowed by what it does or by a word. The choice lives in the address bar. */
 export function MotionWall() {
   const [params, setParams] = useQuery()
   const words = (params.get("q") ?? "").toLowerCase().trim()
-  const group = GROUPS.find((g) => g.toLowerCase() === params.get("group")) ?? "All"
+  const group = COLLECTIONS.find((c) => c.name.toLowerCase() === params.get("group"))?.name ?? "All"
   const inGroup = COMPONENTS.filter((c) => group === "All" || c.group === group)
   const found = inGroup.filter((c) => !words || `${c.name} ${c.slug} ${c.summary} ${c.group}`.toLowerCase().includes(words))
 
@@ -22,8 +23,8 @@ export function MotionWall() {
           <span className="sr-only">Search components</span>
           <input type="search" value={params.get("q") ?? ""} onChange={(e) => setParams({ q: e.target.value || undefined })} placeholder="Try “card” or “wait”" autoComplete="off" className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted-foreground" />
         </label>
-        <div role="group" aria-label="What it does" className="-mx-1 flex overflow-x-auto px-1 max-md:justify-between">
-          {(["All", ...GROUPS] as const).map((name) => (
+        <div role="group" aria-label="Collection" className="-mx-1 flex overflow-x-auto px-1 max-md:justify-between">
+          {(["All", ...COLLECTIONS.map((c) => c.name)] as const).map((name) => (
             <button key={name} type="button" aria-pressed={name === group} onClick={() => setParams({ group: name === "All" ? undefined : name.toLowerCase() })} className="min-h-11 shrink-0 px-2 text-[15px] text-muted-foreground underline-offset-[6px] transition-colors hover:text-foreground aria-pressed:text-foreground aria-pressed:underline sm:px-2.5">{name}</button>
           ))}
         </div>

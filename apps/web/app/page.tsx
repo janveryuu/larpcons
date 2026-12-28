@@ -1,27 +1,31 @@
 import Link from "next/link"
 import { ButtonLink } from "@/components/button"
 import { Code } from "@/components/code"
-import { DemoCell } from "@/components/demo-cell"
 import { Faq } from "@/components/faq"
 import { Anatomy } from "@/components/home/anatomy"
 import { Hero } from "@/components/home/hero"
 import { IconWall } from "@/components/home/icon-wall"
+import { Library } from "@/components/home/library"
+import { Morph } from "@/components/home/morph"
+import { SkillScene } from "@/components/home/skill-scene"
+import { Stop } from "@/components/home/stop"
 import { TypeTester } from "@/components/type-tester"
-import { COMPONENTS } from "@/lib/components"
 import { FAQ } from "@/lib/faq"
 import { SITE } from "@/lib/site"
 import { SKILLS } from "@/lib/skills"
 
 const space = "py-[clamp(56px,7vw,112px)]"
-const SHOWN = ["zipper", "slinky-pager", "peel-note", "cassette", "combo-lock", "patch-cable"]
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <IconWall />
-      <Anatomy />
+      <Stop at={25}><Library /></Stop>
+      <Stop at={45}><IconWall /></Stop>
+      <Stop at={60}><Anatomy /></Stop>
+      <Morph />
 
+      <Stop at={80}>
       <section aria-labelledby="type" className="border-b">
         <div className={`wrap ${space}`}>
           <h2 id="type" className="sr-only">Typefaces</h2>
@@ -40,22 +44,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="motion" className="border-b">
-        <div className="wrap grid gap-6 pt-[clamp(56px,7vw,112px)] pb-10 lg:items-end justify-items-center text-center">
-          <h2 id="motion" className="display display-2">Try the motion,<br />then take the code</h2>
-          <ButtonLink href="/motion" kind="quiet">See all {COMPONENTS.length} components</ButtonLink>
-        </div>
-        <div className="overflow-hidden border-t">
-          <ul className="-mr-px -mb-px grid md:grid-cols-2 xl:grid-cols-3">
-            {SHOWN.map((slug) => <DemoCell key={slug} item={COMPONENTS.find((c) => c.slug === slug)!} />)}
-          </ul>
-        </div>
-      </section>
+      </Stop>
 
+      <Stop at={90}>
       <section aria-labelledby="skills" className="border-b">
         <div className={`wrap ${space}`}>
           <h2 id="skills" className="display display-2 max-w-[16ch] mx-auto text-center">Teach your coding agent to do this</h2>
-          <ul className="mt-12 border-t lg:grid lg:grid-cols-3 lg:border-b">
+          <SkillScene />
+          <ul className="mt-6 lg:grid lg:grid-cols-3">
             {SKILLS.map((skill) => (
               <li key={skill.slug} className="border-b text-center lg:border-b-0 lg:not-first:border-l">
                 <Link href={`/skills#${skill.slug}`} className="group grid gap-x-8 md:items-baseline justify-items-center gap-y-3 px-6 py-10">
@@ -69,6 +65,9 @@ export default function Home() {
         </div>
       </section>
 
+      </Stop>
+
+      <Stop at={100}>
       <section aria-labelledby="start">
         <div className={`wrap grid gap-16 lg:gap-28 ${space}`}>
           <div className="min-w-0 mx-auto w-full max-w-[760px] text-center">
@@ -86,6 +85,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </Stop>
     </>
   )
 }

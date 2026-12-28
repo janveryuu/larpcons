@@ -64,7 +64,7 @@ const UI = ui as unknown as Record<Step, Record<string, IconPath[]>>
 export type UiName = keyof (typeof ui)["soft"]
 
 /** An icon used by the site itself. Follows the roundness control. */
-export function Icon({ name, size = 20, className, live = true }: { name: UiName; size?: number; className?: string; live?: boolean }) {
+export function Icon({ name, size = 20, className, live = true }: { name: UiName; size?: number | string; className?: string; live?: boolean }) {
   const step = useStep()
   return <Glyph paths={UI[step][name]!} size={size} className={className} live={live} />
 }

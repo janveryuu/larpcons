@@ -1,6 +1,8 @@
 /** Copies what the site needs out of packages/. Run it after changing icons or fonts. */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { execFileSync } from "node:child_process"
 import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 
 const web = join(import.meta.dirname, "..")
 const icons = join(web, "../../packages/icons")
@@ -10,7 +12,7 @@ const write = (path, data) => writeFileSync(join(web, path), JSON.stringify(data
 
 const STEPS = ["sharp", "soft", "round"]
 const STYLES = ["cut", "duo", "line"]
-const UI = ["search", "copy", "check", "download", "sun", "moon", "monitor", "menu", "close", "arrow-right", "play", "plus", "minus", "chevron-down", "terminal", "code", "external", "trash", "home", "settings", "bell", "user", "folder", "calendar", "heart", "star", "mail", "lock", "camera", "image", "music", "globe", "bookmark", "chat", "cloud", "send", "link"]
+const UI = ["search", "copy", "check", "download", "sun", "moon", "monitor", "menu", "close", "arrow-right", "play", "plus", "minus", "chevron-down", "terminal", "code", "external", "trash", "home", "settings", "bell", "user", "folder", "calendar", "heart", "star", "mail", "lock", "camera", "image", "music", "globe", "bookmark", "chat", "cloud", "send", "link", "list", "cursor", "gift", "sliders", "wallet", "layers", "location"]
 
 rmSync(join(web, "public/data"), { recursive: true, force: true })
 mkdirSync(join(web, "public/data"), { recursive: true })
@@ -29,6 +31,15 @@ const known = new Set(meta.map((m) => m.name))
 const missing = UI.filter((n) => !known.has(n))
 if (missing.length) console.log("Not in the set:", missing.join(", "))
 write("lib/generated/ui.json", Object.fromEntries(STEPS.map((s) => [s, only(packs[s], "duo", UI.filter((n) => known.has(n)))])))
+
+// The drawing skill's own example, drawn at eleven roundnesses, and what its checker really answers.
+const skill = join(web, "../../skills/larpcons-draw")
+const { default: invoice } = await import(pathToFileURL(join(skill, "examples/invoice.icon.mjs")).href)
+const answers = execFileSync(process.execPath, [join(skill, "scripts/check.mjs"), join(skill, "examples/invoice.icon.mjs")], { encoding: "utf8" }).split("\n").map((l) => l.trim())
+write("lib/generated/invoice.json", {
+  paths: Array.from({ length: 11 }, (_, i) => invoice.parts.map((p) => [p.shape({ round: i / 10 }).join(""), p.tone === 2 ? 1 : 0])),
+  lines: answers.filter((l) => /^ok\s+(\d parts|has a|round 0\.6: (longest|gap|total))|^PASS/.test(l)).map((l) => l.replace(/^(ok|PASS)\s+/, "")),
+})
 
 mkdirSync(join(web, "public/fonts"), { recursive: true })
 for (const [from, to] of [

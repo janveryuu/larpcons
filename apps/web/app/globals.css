@@ -6,9 +6,16 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  color-scheme: light;
   --rond: 60; /* 0 sharp, 100 round. The header control writes it. */
   --radius: calc(var(--rond) * 0.2px);
+  --loaded: #2f62ff; /* The cartridge in the homepage console */
+  --loaded-ink: #fff;
+}
+
+/* Also usable on one element, for objects that stay light on a coloured tile. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
   --background: #fafafa;
   --foreground: #111;
   --card: #fff;
@@ -157,6 +164,94 @@
     font-size: clamp(17px, 1.35vw, 20px);
     line-height: 1.5;
     color: var(--muted-foreground);
+  }
+
+  /* The hero holds still while its screen grows into the page. The scrollbar stays the visitor's. */
+  .hero-stage {
+    position: relative;
+    height: max(600px, calc(100svh - 64px));
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+    .hero-track {
+      height: calc(100svh - 64px + 120svh);
+    }
+    .hero-stage {
+      position: sticky;
+      top: 64px;
+    }
+  }
+
+  /* The library slides over the last of the hero, which already has its colour. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+    .library {
+      margin-top: -46svh;
+    }
+  }
+
+  .morph-track {
+    height: calc(100svh - 64px + 170svh);
+  }
+  .morph-stage {
+    position: sticky;
+    top: 64px;
+    height: calc(100svh - 64px);
+  }
+
+  .morph-icon {
+    width: min(10.5vw, 15svh, 160px);
+  }
+  @media (orientation: portrait) {
+    .morph-icon {
+      width: 25vw;
+    }
+  }
+
+  /* Drawn when it comes near. Cells are square, so its height is known: rows / columns of the page width. */
+  .wall-grid {
+    content-visibility: auto;
+    contain-intrinsic-height: auto 200vw;
+  }
+  @media (min-width: 40rem) {
+    .wall-grid {
+      contain-intrinsic-height: auto 200vw;
+    }
+  }
+  @media (min-width: 64rem) {
+    .wall-grid {
+      contain-intrinsic-height: auto 91.7vw;
+    }
+  }
+  @media (min-width: 96rem) {
+    .wall-grid {
+      contain-intrinsic-height: auto 50vw;
+    }
+  }
+
+  /* Lights up at once and cools down slowly, so the pointer leaves a trail. */
+  .wall-cell {
+    transition:
+      background-color 900ms var(--ease-out),
+      color 500ms;
+  }
+  .wall-cell:hover,
+  .wall-cell:focus-visible {
+    background: var(--c);
+    color: var(--ink);
+    transition-duration: 0s;
+  }
+  .footer-letter {
+    transition: color 900ms var(--ease-out);
+  }
+  .footer-letter:hover {
+    color: var(--c);
+    transition-duration: 0s;
+  }
+
+  /* One stop on the homepage tour. The page starts sharp and ends round, until someone picks a roundness. */
+  html:not([data-chosen]) .stop {
+    --rond: var(--stop);
+    --radius: calc(var(--rond) * 0.2px);
+    font-variation-settings: "ROND" var(--rond);
   }
 
   /* Range input whose thumb takes the current shape */

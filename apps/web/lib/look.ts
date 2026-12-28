@@ -1,16 +1,17 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
+import { createContext, useContext, useSyncExternalStore } from "react"
 import { flushSync } from "react-dom"
 import type { IconVariant } from "@larpcons/react"
 
 /** The visitor's choices. They live on <html>, so CSS follows without React. */
 export type Theme = "system" | "light" | "dark"
 export type Step = "sharp" | "soft" | "round"
-type Look = { round: number; theme: Theme; variant: IconVariant }
+/** `chosen` is false until someone moves a roundness control. Until then the homepage changes shape as you scroll. */
+type Look = { round: number; chosen: boolean; theme: Theme; variant: IconVariant }
 
 export const ROUND = 60
-const START: Look = { round: ROUND, theme: "system", variant: "duo" }
+const START: Look = { round: ROUND, chosen: false, theme: "system", variant: "duo" }
 const KEY = "look"
 const listeners = new Set<() => void>()
 let look: Look | undefined
@@ -21,8 +22,10 @@ function read(): Look {
   look = START
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Look>
+    const chosen = saved.chosen === true && typeof saved.round === "number"
     look = {
-      round: typeof saved.round === "number" ? Math.min(100, Math.max(0, saved.round)) : START.round,
+      chosen,
+      round: chosen ? Math.min(100, Math.max(0, saved.round!)) : START.round,
       theme: saved.theme === "light" || saved.theme === "dark" ? saved.theme : "system",
       variant: saved.variant === "cut" || saved.variant === "line" ? saved.variant : "duo",
     }
@@ -37,8 +40,10 @@ const isDark = (theme: Theme): boolean => theme === "dark" || (theme === "system
 
 export function setLook(change: Partial<Look>): void {
   look = { ...read(), ...change }
+  if (change.round !== undefined) look.chosen = true
   const root = document.documentElement
   root.style.setProperty("--rond", String(look.round))
+  if (look.chosen) root.dataset.chosen = ""
   root.dataset.theme = isDark(look.theme) ? "dark" : "light"
   listeners.forEach((call) => call())
   clearTimeout(saving)
@@ -97,7 +102,37 @@ function subscribe(call: () => void): () => void {
 
 export const useLook = (): Look => useSyncExternalStore(subscribe, read, () => START)
 
+/** How far the homepage tour has come, 0 to 100, or null away from it. Only the header slider listens. */
+let tour: number | null = null
+const riders = new Set<() => void>()
+export function setTour(value: number | null): void {
+  if (value === tour) return
+  tour = value
+  riders.forEach((call) => call())
+}
+function ride(call: () => void): () => void {
+  const leave = subscribe(call)
+  riders.add(call)
+  return () => {
+    leave()
+    riders.delete(call)
+  }
+}
+/** The roundness to show on a control: the visitor's own, or the point the tour has reached. */
+export const useShownRound = (): number => useSyncExternalStore(ride, () => (read().chosen ? read().round : (tour ?? read().round)), () => ROUND)
+
+/** The roundness a section uses while nobody has chosen one. See components/home/stop.tsx */
+export const StopContext = createContext<number | null>(null)
+export function useRound(): number {
+  const stop = useContext(StopContext)
+  const { round, chosen } = useLook()
+  return chosen || stop === null ? round : stop
+}
+
 export const stepOf = (round: number): Step => (round < 30 ? "sharp" : round > 80 ? "round" : "soft")
-const readStep = (): Step => stepOf(read().round)
 /** Changes only when a baked icon set changes, so big grids do not render on every tick. */
-export const useStep = (): Step => useSyncExternalStore(subscribe, readStep, () => "soft")
+export function useStep(): Step {
+  const stop = useContext(StopContext)
+  const current = (): Step => stepOf(read().chosen || stop === null ? read().round : stop)
+  return useSyncExternalStore(subscribe, current, () => stepOf(stop ?? ROUND))
+}
