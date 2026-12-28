@@ -215,6 +215,238 @@ await part("still", { reducedMotion: "reduce" }, async (page, open) => {
   is("text shows at once", await page.getByText("Good motion explains", { exact: false }).first().isVisible())
 })
 
+/** Pulls the middle of an element and lets go. */
+const drag = async (page, target, dx, dy, steps = 10) => {
+  await target.scrollIntoViewIfNeeded()
+  const b = await target.boundingBox()
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2]
+  await page.mouse.move(x, y); await page.mouse.down()
+  await page.mouse.move(x + dx, y + dy, { steps }); await page.waitForTimeout(60); await page.mouse.up()
+  await page.waitForTimeout(120) // the release is handled on the next frame
+}
+/** Waits until something is true, so slow machines do not fail. */
+const soon = async (page, test, ms = 5000) => {
+  for (const end = Date.now() + ms; Date.now() < end; ) { if (await test().catch(() => false)) return true; await page.waitForTimeout(60) }
+  return false
+}
+const OBJECTS = {
+  "slab-stack": async (page, is, main) => {
+    await page.waitForTimeout(1500)
+    const link = main.getByRole("link", { name: /Skills/ }).first()
+    const top = main.locator(".transform-3d .transform-3d").nth(1)
+    const before = await top.evaluate((el) => el.style.transform)
+    await link.focus(); await page.waitForTimeout(900)
+    is("focus lifts the slabs above", (await top.evaluate((el) => el.style.transform)) !== before)
+    await page.keyboard.press("Enter")
+    is("Enter follows the link", await soon(page, async () => page.url().endsWith("/skills")), page.url())
+  },
+  envelope: async (page, is, main) => {
+    const field = main.getByRole("textbox", { name: "Message" })
+    await main.getByRole("button", { name: "Send" }).click()
+    is("an empty letter is not sent", await field.evaluate((el) => el === document.activeElement))
+    await field.fill("fail"); await main.getByRole("button", { name: "Send" }).click()
+    is("a failed letter comes back", await soon(page, () => main.getByText("It did not send").isVisible(), 7000))
+    is("with its words", (await field.inputValue()) === "fail")
+    await field.fill("Hello"); await main.getByRole("button", { name: "Send" }).click()
+    is("a letter goes out", await soon(page, () => main.getByText("On its way").isVisible(), 7000))
+    await main.getByRole("button", { name: "Write another" }).click()
+    is("and leaves a clean page", (await field.inputValue()) === "")
+  },
+  zipper: async (page, is, main) => {
+    const zip = main.getByRole("slider"), side = main.locator("[data-p=top]")
+    await zip.focus(); await page.keyboard.press("End"); await page.waitForTimeout(700)
+    const open = await side.getAttribute("d")
+    await page.keyboard.press("Home"); await page.waitForTimeout(700)
+    is("the sides move", open !== (await side.getAttribute("d")))
+    is("closed is a straight line", !/L\d+ [0-8]\d\.\d/.test((await side.getAttribute("d")).slice(20)))
+  },
+  "peel-note": async (page, is, main) => {
+    const corner = main.getByRole("button", { name: "Peel off this note" })
+    await drag(page, corner, -40, -30); await page.waitForTimeout(700)
+    is("a small pull sticks back", (await main.locator("li").count()) === 3)
+    await drag(page, corner, -230, -150)
+    is("a long pull takes it off", await soon(page, async () => (await main.locator("li").count()) === 2))
+    await page.waitForTimeout(300); await corner.focus(); await page.keyboard.press("Enter")
+    is("Enter takes it off", await soon(page, async () => (await main.locator("li").count()) === 1))
+    await page.waitForTimeout(300); await corner.click()
+    is("the last one shows the empty state", await soon(page, () => main.getByText("All clear", { exact: true }).first().isVisible()))
+  },
+  shredder: async (page, is, main) => {
+    await main.getByRole("button", { name: "Shred Demo tape" }).click()
+    const undo = main.getByRole("button", { name: "Undo" })
+    is("offers undo", await soon(page, () => undo.isVisible()))
+    await undo.click()
+    is("undo rebuilds the page", await soon(page, () => main.getByRole("button", { name: "Shred Demo tape" }).isVisible()))
+    await main.getByRole("button", { name: "Shred Demo tape" }).click()
+    is("deletes when time is up", await soon(page, () => main.getByRole("button", { name: "Deleted" }).isVisible(), 9000))
+  },
+  "patch-cable": async (page, is, main) => {
+    const mail = main.getByRole("button", { name: "Mail" }), chat = main.getByRole("button", { name: "Chat" })
+    await mail.click(); is("pressing connects", (await mail.getAttribute("aria-pressed")) === "true")
+    await page.waitForTimeout(900)
+    await drag(page, main.locator(".cursor-grab").first(), 0, 168)
+    is("dragging moves the plug", (await chat.getAttribute("aria-pressed")) === "true")
+    await page.waitForTimeout(900)
+    await drag(page, main.locator(".cursor-grab").first(), -110, -30)
+    is("dropping it elsewhere disconnects", (await main.locator("[aria-pressed=true]").count()) === 0)
+  },
+  "slinky-pager": async (page, is, main) => {
+    await main.getByRole("button", { name: "Page 6" }).click(); await main.getByRole("button", { name: "Page 1" }).click(); await main.getByRole("button", { name: "Page 4" }).click()
+    await page.waitForTimeout(1100)
+    const at = await main.locator("nav svg rect").evaluateAll((all) => all.map((r) => { const b = r.getBoundingClientRect(); return Math.round(b.x + b.width / 2) }))
+    const goal = await main.getByRole("button", { name: "Page 4" }).boundingBox()
+    is("fast presses end on the right page", at.every((x) => Math.abs(x - goal.x - goal.width / 2) < 3), at)
+  },
+  cassette: async (page, is, main) => {
+    await main.getByRole("button", { name: /Play/ }).click()
+    is("plays", await soon(page, () => main.getByRole("button", { name: "Pause" }).isVisible()))
+    is("time moves", await soon(page, () => main.getByText("0:01").isVisible()))
+    await main.getByRole("slider").focus(); await page.keyboard.press("End")
+    is("stops at the end", await soon(page, () => main.getByRole("button", { name: /Play/ }).isVisible()))
+  },
+  typewriter: async (page, is, main) => {
+    const field = main.getByRole("textbox")
+    await field.fill("Good night"); await page.keyboard.press("Enter")
+    is("Enter keeps the line", (await field.inputValue()) === "" && (await main.locator("p", { hasText: /^Good night$/ }).count()) > 0)
+  },
+  rolodex: async (page, is, main) => {
+    await main.getByRole("button", { name: "Next card" }).click()
+    is("next flips one card", await soon(page, () => main.getByText("2 of 7").isVisible()))
+    await page.keyboard.press("End"); is("End goes to the last", await soon(page, () => main.getByText("7 of 7").isVisible()))
+    await page.waitForTimeout(500); await drag(page, main.locator(".cursor-grab").first(), 0, -140)
+    is("dragging up goes back", await soon(page, async () => !(await main.getByText("7 of 7").isVisible())))
+  },
+  "combo-lock": async (page, is, main) => {
+    await main.getByRole("button", { name: "Open" }).click()
+    is("a wrong code says so", await soon(page, () => main.getByText("Not quite").isVisible()))
+    await main.getByRole("spinbutton").first().focus(); await page.keyboard.type("1235"); await page.keyboard.press("ArrowDown")
+    await main.getByRole("button", { name: "Open" }).click()
+    is("the right code opens it", await soon(page, () => main.getByRole("button", { name: "Lock", exact: true }).isVisible()))
+    await main.getByRole("button", { name: "Lock", exact: true }).click(); await page.waitForTimeout(500)
+    const one = main.getByRole("spinbutton").first(), was = await one.getAttribute("aria-valuenow")
+    await drag(page, one, 0, -38)
+    is("a wheel can be dragged", (await one.getAttribute("aria-valuenow")) !== was)
+  },
+  abacus: async (page, is, main) => {
+    const out = main.getByRole("status").first()
+    await main.getByRole("button", { name: "Add 1" }).click(); await main.getByRole("button", { name: "Add 1" }).click()
+    is("carries over", (await out.innerText()) === "370", await out.innerText())
+    await main.getByRole("spinbutton", { name: "Hundreds" }).focus(); await page.keyboard.press("9")
+    is("digits set a rod", (await out.innerText()) === "970", await out.innerText())
+    await page.waitForTimeout(500); await main.getByRole("spinbutton", { name: "Ones" }).locator("> span").nth(1).click()
+    is("the upper bead is worth five", (await out.innerText()) === "975", await out.innerText())
+  },
+  blinds: async (page, is, main) => {
+    const slat = main.locator(".perspective-distant > div").nth(5), was = await slat.evaluate((el) => el.style.transform)
+    await main.getByRole("slider").focus(); await page.keyboard.press("End"); await page.waitForTimeout(900)
+    is("slats tilt", (await slat.evaluate((el) => el.style.transform)) !== was)
+  },
+  "door-sign": async (page, is, main) => {
+    const sign = main.getByRole("switch")
+    await drag(page, sign, 90, 0); is("a push does not switch it", (await sign.getAttribute("aria-checked")) === "true")
+    await sign.focus(); await page.keyboard.press("Space"); is("Space turns it over", (await sign.getAttribute("aria-checked")) === "false")
+  },
+  "pull-cord": async (page, is, main) => {
+    const cord = main.getByRole("switch")
+    await drag(page, cord, 0, 12); is("a small tug does nothing", (await cord.getAttribute("aria-checked")) === "true")
+    await page.waitForTimeout(900); await drag(page, cord, 8, 90); is("a real pull switches", (await cord.getAttribute("aria-checked")) === "false")
+    await page.waitForTimeout(900); await cord.click({ force: true }); is("so does a press", await soon(page, async () => (await cord.getAttribute("aria-checked")) === "true"))
+  },
+  matchbox: async (page, is, main) => {
+    const box = main.getByRole("button", { name: "Tools", exact: true })
+    await box.click(); await page.waitForTimeout(700)
+    await main.getByRole("button", { name: "Camera", exact: true }).click(); is("the drawer can be used", await main.getByText("Camera picked").isVisible())
+    await drag(page, box, 0, -140); is("pushing closes it", (await box.getAttribute("aria-expanded")) === "false")
+  },
+  "pop-up-card": async (page, is, main) => {
+    const card = main.getByRole("button", { name: "Greeting card" })
+    await card.click(); await page.waitForTimeout(1500); is("closes", (await card.getAttribute("aria-expanded")) === "false")
+    await card.focus(); await page.keyboard.press("Enter"); is("Enter opens it", (await card.getAttribute("aria-expanded")) === "true")
+  },
+  "domino-steps": async (page, is, main) => {
+    for (let i = 0; i < 3; i++) await main.getByRole("button", { name: "Finish step" }).click()
+    is("reaches the end", (await main.getByRole("progressbar").getAttribute("aria-valuenow")) === "5" && (await main.getByText("All done", { exact: true }).isVisible()))
+    await main.getByRole("button", { name: "Start over" }).click(); is("stands up again", (await main.getByRole("progressbar").getAttribute("aria-valuenow")) === "0")
+  },
+  "rubber-stamp": async (page, is, main) => {
+    await main.getByRole("button", { name: "Approve" }).click()
+    const undo = main.getByRole("button", { name: "Take it back" })
+    is("stamps", await soon(page, async () => (await undo.isVisible()) && (await undo.isEnabled())))
+    await undo.click(); is("can be taken back", await soon(page, () => main.getByRole("button", { name: "Approve" }).isVisible()))
+  },
+  "wind-timer": async (page, is, main) => {
+    const dial = main.getByRole("slider")
+    await dial.focus(); await page.keyboard.press("Home"); for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowUp")
+    is("arrow keys wind it", (await dial.getAttribute("aria-valuenow")) === "2")
+    await main.getByRole("button", { name: "Start" }).click(); is("ends on time", await soon(page, () => main.getByText("Done", { exact: true }).isVisible(), 4000))
+    const b = await dial.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + 20); await page.mouse.down(); await page.mouse.move(b.x + b.width - 20, b.y + b.height / 2, { steps: 12 }); await page.mouse.up()
+    is("a quarter turn is 15", ["14", "15"].includes(await dial.getAttribute("aria-valuenow")), await dial.getAttribute("aria-valuenow"))
+    is("letting go starts it", await main.getByRole("button", { name: "Pause" }).isVisible())
+  },
+  "slide-reel": async (page, is, main) => {
+    await main.getByRole("button", { name: "Previous" }).click(); is("going back from the first shows the last", await main.getByText("7 of 7").isVisible())
+    await page.keyboard.press("ArrowRight"); is("arrow keys turn it", await main.getByText("1 of 7").isVisible())
+    await page.waitForTimeout(800); await drag(page, main.locator(".cursor-grab").first(), -120, 0); is("dragging turns it", !(await main.getByText("1 of 7").isVisible()))
+  },
+  "balance-scale": async (page, is, main) => {
+    const tabs = main.getByRole("button", { name: /Tabs/ }), beam = main.locator(".rounded-full.h-2\\.5")
+    const was = await beam.evaluate((el) => el.style.transform)
+    for (let i = 0; i < 4; i++) await tabs.click()
+    await page.waitForTimeout(1500); is("counts", /6/.test(await tabs.innerText())); is("tips the other way", was.includes("-") !== (await beam.evaluate((el) => el.style.transform)).includes("-"))
+  },
+  loupe: async (page, is, main) => {
+    const area = main.getByRole("group", { name: /Magnifier/ }), glass = area.locator("> div").last()
+    await page.waitForTimeout(500); await area.focus(); const was = await glass.boundingBox()
+    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft"); await page.waitForTimeout(500)
+    const now = await glass.boundingBox(); is("arrow keys move the glass", Math.abs(was.x - now.x - 56) < 4, was.x - now.x)
+  },
+  hourglass: async (page, is, main) => {
+    is("counts down", await soon(page, () => main.getByText("New code in 9 s").isVisible(), 6000))
+    const again = main.getByRole("button", { name: "Send a new code" })
+    is("the button comes back", await soon(page, () => again.isEnabled(), 13000))
+    await again.click(); is("pressing starts the wait again", await soon(page, () => main.getByText(/New code in/).first().isVisible()))
+  },
+  "day-pad": async (page, is, main) => {
+    const next = main.getByRole("button", { name: "Next day" })
+    for (let i = 0; i < 3; i++) await next.click()
+    is("three fast presses are three days", await main.getByText("Monday, January 4, 2027").count() > 0)
+    await page.keyboard.press("ArrowUp"); is("Up goes back a week", await main.getByText("Monday, December 28, 2026").count() > 0)
+    await page.waitForTimeout(900); is("only one page is left", (await main.getByText("28", { exact: true }).count()) === 1)
+  },
+  metronome: async (page, is, main) => {
+    const arm = main.locator("svg").nth(1)
+    await main.getByRole("slider").focus(); await page.keyboard.press("ArrowDown"); is("the weight sets the tempo", await main.getByText("97").isVisible())
+    await main.getByRole("button", { name: "Start" }).click(); const seen = new Set()
+    for (let i = 0; i < 10; i++) { seen.add(await arm.evaluate((el) => el.style.transform)); await page.waitForTimeout(80) }
+    is("the arm swings", seen.size > 4); await main.getByRole("button", { name: "Stop" }).click(); await page.waitForTimeout(900)
+    is("and rests", /none|^$|rotate\(0deg\)/.test(await arm.evaluate((el) => el.style.transform)), await arm.evaluate((el) => el.style.transform))
+  },
+  "punch-card": async (page, is, main) => {
+    for (let i = 0; i < 4; i++) await main.getByRole("button", { name: "Add a coffee" }).click()
+    await main.getByRole("button", { name: "Use my free coffee" }).click(); is("a full card gives a new one", await soon(page, () => main.getByText("0 of 10").first().isVisible()))
+  },
+}
+const names = Object.keys(OBJECTS)
+for (let n = 0; n < 4; n++) {
+  const mine = names.filter((_, i) => i % 4 === n)
+  await part(`objects${n + 1}`, {}, async (page, open) => {
+    for (const slug of mine) { await open(`/motion/${slug}`); await page.waitForTimeout(250); await OBJECTS[slug](page, (name, ...rest) => is(`${slug}: ${name}`, ...rest), page.locator("main")) }
+  })
+  // The same results with less motion, by touch-sized screen.
+  await part(`calm${n + 1}`, { reducedMotion: "reduce", viewport: { width: 390, height: 844 } }, async (page, open) => {
+    for (const slug of mine.filter((s) => !["wind-timer", "hourglass", "metronome", "blinds", "slab-stack"].includes(s))) { await open(`/motion/${slug}`); await OBJECTS[slug](page, (name, ...rest) => is(`calm ${slug}: ${name}`, ...rest), page.locator("main")) }
+  })
+}
+await part("wall", {}, async (page, open) => {
+  await open("/motion?group=enter")
+  const cells = page.locator("main ul > li:has(a[href^='/motion/'])")
+  is("a group can be linked to", (await soon(page, async () => (await cells.count()) < 15)), await cells.count())
+  await page.getByRole("button", { name: "All", exact: true }).click(); is("All shows 39", (await cells.count()) === 39, await cells.count())
+  await page.getByRole("searchbox").fill("wait"); await page.waitForTimeout(200); is("search finds the hourglass", await page.getByRole("link", { name: /Hourglass/ }).isVisible())
+  await page.getByRole("searchbox").fill("zzz"); await page.getByRole("button", { name: "Show all 39" }).click(); is("empty search offers a way back", (await cells.count()) === 39)
+  for (let y = 0; y < 14; y++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(120) }
+})
+
 await browser.close()
 console.log(failed ? `\n${failed} failed` : "\nAll passed")
 process.exit(failed ? 1 : 0)

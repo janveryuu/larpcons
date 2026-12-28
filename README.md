@@ -4,7 +4,7 @@ Icons, type and motion that share one shape. Free and open source.
 
 - **Icons**: 125, in Duo, Cut and Line, each drawn sharp, soft and round, each with its own motion.
 - **Type**: Shipcons Display, drawn from zero, and Shipcons Text, adapted from Allo. Both have a roundness axis.
-- **Motion**: 12 React components you copy into your project.
+- **Motion**: 39 React components you copy into your project.
 - **Skills**: Draw, Motion and Review, for coding agents.
 
 | Folder | What it holds |

@@ -13,7 +13,7 @@ import { SITE } from "@/lib/site"
 import { SKILLS } from "@/lib/skills"
 
 const space = "py-[clamp(56px,7vw,112px)]"
-const SHOWN = ["number-roll", "hold-button", "morph-tabs", "dock", "detent-range", "expanding-cards"]
+const SHOWN = ["zipper", "slinky-pager", "peel-note", "cassette", "combo-lock", "patch-cable"]
 
 export default function Home() {
   return (

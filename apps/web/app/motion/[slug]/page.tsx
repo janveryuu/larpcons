@@ -47,7 +47,7 @@ async function Content({ slug: wanted }: { slug: Promise<string> }) {
     <>
       <h1 className="display display-2 mt-2 mid:text-center">{item.name}</h1>
       <p className="lead mt-4 max-w-[52ch] mid:mx-auto mid:text-center">{item.summary}</p>
-      <div className="mt-10 grid min-h-[440px] place-items-center rounded-lg border bg-card p-6 [&>*]:max-w-full"><Demo slug={slug} /></div>
+      <div className="mt-10 grid min-h-[440px] place-items-center rounded-lg border bg-card px-2 py-6 sm:px-6 max-[375px]:[zoom:0.86] [&>*]:max-w-full"><Demo slug={slug} /></div>
 
       <div className="grid gap-x-16 gap-y-14 pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] mid:mx-auto mid:max-w-[760px] mid:pt-20 mid:lg:grid-cols-1">
         <div className="grid content-start gap-12">

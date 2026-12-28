@@ -295,3 +295,13 @@
     block-size: auto;
   }
 }
+
+/* The curve on the motion slab draws itself when the slab opens */
+.face-draw {
+  animation: face-draw 1s var(--ease-in-out) both;
+}
+@keyframes face-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
