@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext", "strict": true, "noEmit": true, "noUncheckedIndexedAccess": true, "allowImportingTsExtensions": true, "lib": ["ES2022", "DOM"], "skipLibCheck": true, "types": [] }, "include": ["src", "../icons/src/defs", "../icons/src/define.ts", "../icons/src/all.ts"] }

@@ -1,0 +1,57 @@
+import { arc, box, circle, hole, join, poly, ring, stroke, turn, type Geo } from "../../../geometry/src/index.ts"
+import { back, blink, front, grow, mark, pop, set, shift, spin, swing } from "../define.ts"
+
+const icon = set("Media")
+const cone = poly([1.6, 8, 0.3, 2], [6, 8, 0.1, 0.6], [12.2, 2.6, 0.2, 1.4], [12.2, 21.4, 0.2, 1.4], [6, 16, 0.1, 0.6], [1.6, 16, 0.3, 2])
+const thick = (w: number, g: (w: number) => Geo): Geo => (ctx) => g(w)({ round: ctx.round })
+
+export const mediaIcons = [
+  icon("play", "start video music",
+    front("triangle", poly([4.6, 1.6, 0.3, 2.8], [22.2, 12, 0.3, 2.8], [4.6, 22.4, 0.3, 2.8]), { move: shift(1.5, 0) })),
+  icon("pause", "stop hold video",
+    front("left", box(4.2, 2.6, 10.4, 21.4, 0.3, 2.4), { move: grow(1, 0.72, 7.3, 12) }),
+    back("right", box(13.6, 2.6, 19.8, 21.4, 0.3, 2.4), { move: grow(1, 0.72, 16.7, 12, 560, 90) })),
+  icon("skip", "next forward track",
+    front("triangle", poly([3, 2.4, 0.3, 2.6], [17.4, 12, 0.3, 2.6], [3, 21.6, 0.3, 2.6]), { move: shift(1.4, 0) }),
+    back("bar", stroke(2.8, [20.2, 3.6], [20.2, 20.4]), { ink: true, move: shift(0.7, 0) })),
+  icon("camera", "photo picture capture",
+    back("body", poly([1.8, 6.2, 0.4, 3.4], [6.6, 6.2, 0.2, 1.2], [8.4, 3, 0.3, 1.8], [15.6, 3, 0.3, 1.8], [17.4, 6.2, 0.2, 1.2], [22.2, 6.2, 0.4, 3.4], [22.2, 20.8, 0.4, 4], [1.8, 20.8, 0.4, 4]), { gap: ["lens"] }),
+    front("lens", circle(12, 13, 4), { move: grow(0.7, 0.7, 12, 13, 420) })),
+  icon("image", "picture photo gallery",
+    back("frame", box(1.8, 3, 22.2, 21, 0.4, 4.4), { gap: ["hills"] }),
+    front("hills", poly([1.8, 17.4, 0.1, 0.6], [8.2, 10.6, 0.3, 2], [13, 15.6, 0.1, 0.9], [15.8, 12.8, 0.3, 1.6], [22.2, 18.6, 0.1, 0.6], [22.2, 21, 0.3, 3.4], [1.8, 21, 0.3, 3.4]), { move: grow(1, 1.12, 12, 21) }),
+    mark("sun", "frame", circle(16.6, 7.8, 1.9), { move: shift(0, -1.2) })),
+  icon("mic", "microphone voice record audio",
+    front("capsule", box(7.8, 1.4, 16.2, 14.6, 0.6, 4.2), { move: shift(0, -0.9) }),
+    back("stand", join(stroke(2.5, [4, 10.4], [4, 18, 1, 7.4], [20, 18, 1, 7.4], [20, 10.4]), stroke(2.5, [12, 18], [12, 22.6])), { ink: true })),
+  icon("headphones", "audio listen music",
+    back("band", stroke(2.6, [3.6, 14], [3.6, 3, 2, 8.4], [20.4, 3, 2, 8.4], [20.4, 14]), { ink: true, gap: ["left", "right"] }),
+    front("left", box(1.8, 12.8, 8.2, 21.8, 0.4, 2.6), { move: shift(0.8, 0) }),
+    front("right", box(15.8, 12.8, 22.2, 21.8, 0.4, 2.6), { move: shift(-0.8, 0) })),
+  icon("volume", "sound speaker audio",
+    front("speaker", cone, { move: grow(0.94, 0.94, 2, 12) }),
+    back("near", arc(11.4, 12, 5, -44, 44, 2.4), { ink: true, move: pop(12, 12, 420) }),
+    back("far", arc(11.4, 12, 9.4, -46, 46, 2.4), { ink: true, move: pop(12, 12, 420, 90) })),
+  icon("mute", "sound off silent volume",
+    front("speaker", cone),
+    back("under", stroke(2.4, [22.8, 8.4], [15.6, 15.6]), { ink: true, gap: ["over"], move: spin(90, 19.2, 12) }),
+    back("over", stroke(2.4, [15.6, 8.4], [22.8, 15.6]), { ink: true, move: spin(90, 19.2, 12) })),
+  icon("music", "song note audio",
+    back("stem", stroke(2.6, [8.6, 18], [8.6, 5.2, 0.2, 1.6], [20.4, 2.8, 0.2, 1.6], [20.4, 15.6]), { ink: true, gap: ["a", "b"] }),
+    front("a", circle(5.9, 18.2, 3.9), { move: shift(0, -1.6, 480) }),
+    front("b", circle(17.7, 15.8, 3.9), { move: shift(0, -1.6, 480, 90) })),
+  icon("video", "camera record film call",
+    back("body", box(1.4, 4.4, 15.6, 19.6, 0.4, 4)),
+    front("lens", poly([17.1, 10.2, 0.1, 0.6], [22.8, 6, 0.3, 1.5], [22.8, 18, 0.3, 1.5], [17.1, 13.8, 0.1, 0.6]), { move: grow(1.14, 1.1, 17.1, 12) }),
+    mark("rec", "body", circle(5.8, 8.8, 1.6), { move: blink(900) })),
+  icon("palette", "colour design theme art",
+    back("board", hole(circle(12, 12, 10.2), poly([13.4, 15.6, 0.3, 1.8], [19.4, 15.6, 0.3, 1.8], [17.4, 19.6, 0.3, 1.4], [13.4, 20, 0.3, 1.6])), { move: spin(360, 12, 12, 900) }),
+    mark("a", "board", circle(7.4, 14.2, 1.7), { move: spin(360, 12, 12, 900) }),
+    mark("b", "board", circle(7.8, 8.4, 1.7), { move: spin(360, 12, 12, 900) }),
+    mark("c", "board", circle(13, 6, 1.7), { move: spin(360, 12, 12, 900) }),
+    mark("d", "board", circle(17.4, 10.2, 1.7), { move: spin(360, 12, 12, 900) })),
+  icon("monitor", "screen display desktop computer",
+    back("screen", box(1.6, 2.8, 22.4, 16.8, 0.4, 4)),
+    front("stand", poly([9, 18.3, 0.1, 0.4], [15, 18.3, 0.1, 0.4], [17, 22, 0.3, 1.2], [7, 22, 0.3, 1.2]), { ink: true, move: grow(1.2, 1, 12, 20) })),
+]
+void ring; void turn; void thick; void swing

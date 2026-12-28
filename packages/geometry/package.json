@@ -1,0 +1,9 @@
+{
+  "name": "@shipcons/geometry",
+  "version": "0.1.0",
+  "description": "The engine that draws Shipcons icons and letters at any roundness.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": { ".": "./src/index.ts" }
+}
