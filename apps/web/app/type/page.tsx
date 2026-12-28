@@ -53,9 +53,9 @@ export default function TypePage() {
       <section aria-labelledby="pair" className="border-t">
         <div className="wrap py-[clamp(48px,6vw,96px)]">
           <h2 id="pair" className="sr-only">Used together</h2>
-          <article className="grid gap-x-16 gap-y-8 lg:grid-cols-[1.15fr_1fr] mid:justify-items-center mid:lg:grid-cols-1">
-            <p className="display text-[clamp(38px,5.4vw,84px)] mid:text-center">A headline gets one breath</p>
-            <div className="grid gap-5 text-[clamp(17px,1.3vw,19px)] leading-[1.62] lg:pt-2 mid:max-w-[64ch]">
+          <article className="grid gap-y-8 justify-items-center">
+            <p className="display text-[clamp(38px,5.4vw,84px)] text-center">A headline gets one breath</p>
+            <div className="grid gap-5 text-[clamp(17px,1.3vw,19px)] leading-[1.62] lg:pt-2 max-w-[64ch]">
               <p>A paragraph has a different job. Nobody should notice it. The spacing has to be even, the curves have to be quiet, and a lowercase l must never pass for a capital I.</p>
               <p>{SITE.name} Text starts from Allo by Josh Puckett, which started from Inter by Rasmus Andersson. We pulled every bowl a little towards its corners in all 48 master drawings, narrowed the letters by 3%, and gave the l a tail.</p>
               <p className="text-[15px] text-muted-foreground">Small print keeps its shape too: Il1, O0, rn and m, ₱1,250.00 on 28 December 2026.</p>
@@ -66,15 +66,15 @@ export default function TypePage() {
 
       <section aria-labelledby="set" className="border-t">
         <div className="wrap py-[clamp(48px,6vw,96px)]">
-          <h2 id="set" className="display display-2 pb-10 mid:text-center">Every character</h2>
+          <h2 id="set" className="display display-2 pb-10 text-center">Every character</h2>
           <GlyphGrid />
         </div>
       </section>
 
       <section aria-labelledby="get" className="border-t">
-        <div className="wrap grid gap-12 py-[clamp(48px,6vw,96px)] lg:grid-cols-2 lg:gap-20 mid:gap-20 mid:lg:grid-cols-1">
-          <div className="min-w-0 mid:mx-auto mid:w-full mid:max-w-[760px]">
-            <h2 id="get" className="display display-2 mid:text-center">Download</h2>
+        <div className="wrap grid py-[clamp(48px,6vw,96px)] gap-20">
+          <div className="min-w-0 mx-auto w-full max-w-[760px]">
+            <h2 id="get" className="display display-2 text-center">Download</h2>
             <ul className="mt-8 border-t">
               {FILES.map(([file, name, note]) => (
                 <li key={file} className="flex items-center gap-4 border-b py-3">
@@ -84,7 +84,7 @@ export default function TypePage() {
               ))}
             </ul>
           </div>
-          <div className="min-w-0 mid:mx-auto mid:w-full mid:max-w-[760px]"><h2 className="display display-2 pb-8 mid:text-center">Use it</h2><Code title="styles.css" code={css} /></div>
+          <div className="min-w-0 mx-auto w-full max-w-[760px]"><h2 className="display display-2 pb-8 text-center">Use it</h2><Code title="styles.css" code={css} /></div>
         </div>
       </section>
     </>

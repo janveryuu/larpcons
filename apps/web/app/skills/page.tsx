@@ -29,14 +29,14 @@ export default function SkillsPage() {
       </PageHead>
       {SKILLS.map((skill) => (
         <section key={skill.slug} id={skill.slug} aria-labelledby={`${skill.slug}-name`} className="border-t">
-          <div className="wrap grid gap-8 py-[clamp(40px,5vw,80px)] lg:grid-cols-[1fr_1.25fr] lg:gap-20 mid:mx-auto mid:max-w-[calc(760px+2*clamp(16px,3.4vw,48px))] mid:lg:grid-cols-1 mid:lg:gap-8">
-            <div className="mid:text-center">
+          <div className="wrap grid gap-8 py-[clamp(40px,5vw,80px)] mx-auto max-w-[calc(760px+2*clamp(16px,3.4vw,48px))]">
+            <div className="text-center">
               <h2 id={`${skill.slug}-name`} className="display display-2">{skill.name}</h2>
               <p className="mt-4 text-[clamp(18px,1.5vw,22px)] leading-snug">{skill.job}</p>
             </div>
             <div className="grid min-w-0 gap-6">
-              <p className="max-w-[60ch] text-muted-foreground mid:mx-auto mid:text-center">{skill.detail}</p>
-              <p className="display display-3 border-y py-6 mid:text-center">“{skill.ask}”</p>
+              <p className="max-w-[60ch] text-muted-foreground mx-auto text-center">{skill.detail}</p>
+              <p className="display display-3 border-y py-6 text-center">“{skill.ask}”</p>
               {skill.slug === "shipcons-draw" ? <Code title="What the checker prints" code={CHECK} /> : null}
               <Command text={`npx skills add ${repoSlug} --skill ${skill.slug}`} />
             </div>

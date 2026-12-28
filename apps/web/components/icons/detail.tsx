@@ -18,10 +18,10 @@ export function IconDetail({ icon, drawings }: { icon: IconMeta; drawings: Recor
   const paths = drawings[useStep()][variant]
   const name = icon.name.replace(/-/g, " ")
   return (
-    <div className="mt-2 grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-16 mid:mx-auto mid:max-w-[460px] mid:gap-7 mid:md:grid-cols-1">
+    <div className="mt-2 grid mx-auto max-w-[460px] gap-7">
       <Stage paths={paths} variant={variant} name={icon.name} />
       <div className="flex max-w-[520px] flex-col gap-7">
-        <div className="mid:text-center">
+        <div className="text-center">
           <h1 className="display display-2 first-letter:uppercase">{name}</h1>
           <p className="mt-3 text-muted-foreground">Also found as {icon.tags.join(", ")}</p>
         </div>

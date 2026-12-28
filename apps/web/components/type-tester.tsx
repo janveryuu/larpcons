@@ -32,21 +32,21 @@ export function TypeTester({ size = "clamp(52px, 12.6vw, 208px)" }: { size?: str
         suppressContentEditableWarning
         spellCheck={false}
         tabIndex={0}
-        className="display overflow-hidden py-[0.08em] leading-[0.98] break-words outline-none mid:text-center focus-visible:outline-none"
+        className="display overflow-hidden py-[0.08em] leading-[0.98] break-words outline-none focus-visible:outline-none text-center"
         style={{ fontSize: size, fontWeight: weight }}
       >
         {LINES[0]}
       </div>
-      <div className="mt-6 grid gap-x-12 gap-y-1 border-t pt-4 md:grid-cols-[1fr_1fr_auto] md:items-center mid:md:grid-cols-[1fr_auto_1fr]">
+      <div className="mt-6 grid gap-x-12 gap-y-1 border-t pt-4 md:items-center md:grid-cols-[1fr_auto_1fr]">
         <Slide label="Weight" value={weight} min={300} max={800} onChange={setWeight} />
-        <Slide className="mid:md:order-2" label="Roundness" value={round} min={0} max={100} onChange={(value) => setLook({ round: value })} />
+        <Slide className="md:order-2" label="Roundness" value={round} min={0} max={100} onChange={(value) => setLook({ round: value })} />
         <button
           type="button"
           onClick={() => {
             turn.current = (turn.current + 1) % LINES.length
             if (box.current) box.current.textContent = LINES[turn.current]!
           }}
-          className="min-h-11 rounded-control border bg-card mid:md:order-1 px-4 text-[15px] font-medium transition-[border-color,scale] hover:border-input active:scale-[0.97]"
+          className="min-h-11 rounded-control border bg-card px-4 text-[15px] font-medium transition-[border-color,scale] hover:border-input active:scale-[0.97] md:order-1"
         >
           Another line
         </button>

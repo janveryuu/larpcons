@@ -24,7 +24,7 @@ export default function ChangelogPage() {
       <PageHead title="Changelog">What changed, newest first.</PageHead>
       {ENTRIES.map((entry) => (
         <article key={entry.version} className="border-t">
-          <div className="wrap grid gap-6 py-14 md:grid-cols-[1fr_1.6fr] md:gap-20 mid:max-w-[calc(760px+2*clamp(16px,3.4vw,48px))] mid:text-center mid:md:grid-cols-1 mid:md:gap-10">
+          <div className="wrap grid gap-6 py-14 max-w-[calc(760px+2*clamp(16px,3.4vw,48px))] text-center md:gap-10">
             <div><h2 className="display display-2">{entry.version}</h2><p className="mt-2 text-muted-foreground">{entry.date}</p></div>
             <div><h3 className="display display-3">{entry.title}</h3><ul className="mt-5 border-t">{entry.points.map((p) => <li key={p} className="border-b py-3">{p}</li>)}</ul></div>
           </div>

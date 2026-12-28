@@ -26,8 +26,7 @@ export function Explorer() {
   const group = GROUPS.find((g) => g.toLowerCase() === params.get("group"))
   const found = findIcons(useDeferredValue(query), group)
   const picked = ICONS.find((icon) => icon.name === params.get("icon")) ?? found[0] ?? ICONS[0]!
-  const { variant, align } = useLook()
-  const middle = align === "center"
+  const { variant } = useLook()
   const step = useStep()
   const { pack, variant: drawn, failed } = usePack(step, variant)
   const [size, setSize] = useState(32)
@@ -59,7 +58,7 @@ export function Explorer() {
       return
     }
     setParams({ icon: icon.name })
-    if (middle || !matchMedia("(min-width: 1024px)").matches) setSheet(true)
+    setSheet(true)
   }
   const chosenIcons = ICONS.filter((icon) => chosen.has(icon.name))
   const details = (
@@ -75,12 +74,12 @@ export function Explorer() {
   )
 
   return (
-    <div className="wrap grid lg:grid-cols-[minmax(0,1fr)_348px] lg:gap-10 mid:lg:grid-cols-1">
-      <div className="min-w-0 lg:border-r lg:pr-10 mid:lg:border-r-0 mid:lg:pr-0">
-        <div aria-hidden className="hidden pt-[clamp(36px,4.4vw,68px)] pb-6 text-center mid:block"><p className="display display-2">{ICONS.length} icons</p></div>
+    <div className="wrap grid">
+      <div className="min-w-0">
+        <div aria-hidden className="pt-[clamp(36px,4.4vw,68px)] pb-6 text-center"><p className="display display-2">{ICONS.length} icons</p></div>
         <div className="sticky top-16 z-20 -mx-4 border-b bg-background/92 px-4 py-3 backdrop-blur-md">
-          <div className="flex flex-wrap gap-2 mid:justify-center">
-            <label className="relative min-w-[200px] flex-1 mid:md:max-w-[440px]">
+          <div className="flex flex-wrap gap-2 justify-center">
+            <label className="relative min-w-[200px] flex-1 md:max-w-[440px]">
               <span className="sr-only">Search icons</span>
               <Icon name="search" className="pointer-events-none absolute top-3 left-3.5 text-muted-foreground" live={false} />
               <input
@@ -100,7 +99,7 @@ export function Explorer() {
             <Segmented label="Icon size in pixels" value={size} options={SIZES} onChange={setSize} className="max-sm:hidden" />
             <Button kind={choosing ? "solid" : "quiet"} aria-pressed={choosing} onClick={() => { setChoosing(!choosing); setChosen(new Set()) }}>{choosing ? "Done" : "Select several"}</Button>
           </div>
-          <div className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] mid:justify-center-safe" role="group" aria-label="Filter by group">
+          <div className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] justify-center-safe" role="group" aria-label="Filter by group">
             {["All", ...GROUPS].map((name) => {
               const on = name === "All" ? !group : name === group
               return (
@@ -115,11 +114,11 @@ export function Explorer() {
         <p className="sr-only" role="status">{found.length} icons found</p>
         {failed ? <p className="border-b py-3 text-[15px]">That style did not load. Check your connection, then pick it again.</p> : null}
         {found.length ? (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1 py-4 pb-24 mid:flex mid:flex-wrap mid:justify-center">
+          <ul className="flex gap-1 py-4 pb-24 flex-wrap justify-center">
             {found.map((icon) => {
-              const on = choosing ? chosen.has(icon.name) : icon.name === picked.name && (!middle || sheet)
+              const on = choosing ? chosen.has(icon.name) : icon.name === picked.name && sheet
               return (
-                <li key={icon.name} className="mid:w-[104px]">
+                <li key={icon.name} className="w-[104px]">
                   <button
                     type="button"
                     aria-pressed={on}
@@ -145,9 +144,6 @@ export function Explorer() {
         )}
       </div>
 
-      <aside aria-label="Selected icon" className="hidden lg:block mid:lg:hidden">
-        <div className="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto py-4">{details}</div>
-      </aside>
       <Sheet open={sheet} onOpenChange={setSheet} title={words(picked.name)[0]!.toUpperCase() + words(picked.name).slice(1)}>
         <div className="[&_h2]:hidden">{details}</div>
       </Sheet>

@@ -16,7 +16,7 @@ export function MotionWall() {
 
   return (
     <>
-      <div className="wrap flex flex-col gap-3 pb-8 md:flex-row md:items-center md:justify-between mid:md:justify-center mid:md:gap-8">
+      <div className="wrap flex flex-col gap-3 pb-8 md:flex-row md:items-center md:justify-center md:gap-8">
         <label className="flex h-11 items-center gap-2.5 rounded-control border border-input bg-card px-3.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring md:w-[300px]">
           <Icon name="search" live={false} />
           <span className="sr-only">Search components</span>

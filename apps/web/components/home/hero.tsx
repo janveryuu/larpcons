@@ -68,16 +68,16 @@ export function Hero() {
       className="border-b"
       style={{ "--rond": at, "--radius": "calc(var(--rond) * 0.2px)", fontVariationSettings: '"ROND" var(--rond)' } as CSSProperties}
     >
-      <div className="wrap pt-[clamp(32px,3.2vw,56px)] mid:text-center">
-        <h1 className="display text-[clamp(42px,6.4vw,112px)] -ml-[0.035em] mid:ml-0">
+      <div className="wrap pt-[clamp(32px,3.2vw,56px)] text-center">
+        <h1 className="display text-[clamp(42px,6.4vw,112px)]">
           <span className="rise block">Icons, type and motion</span>
           <span className="rise block" style={{ "--i": 1 } as CSSProperties}>that share one shape</span>
         </h1>
-        <div className="grid gap-6 pt-[clamp(20px,1.8vw,30px)] pb-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end mid:justify-items-center mid:lg:grid-cols-1">
+        <div className="grid gap-6 pt-[clamp(20px,1.8vw,30px)] pb-2 lg:items-end justify-items-center">
           <p className="lead max-w-[66ch]">
             125 animated icons, two typefaces, {COMPONENTS.length} motion components and three agent skills. Free and open source. Move the slider and everything changes together, this page included.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row mid:max-sm:w-full">
+          <div className="flex flex-col gap-3 sm:flex-row max-sm:w-full">
             <ButtonLink href="/icons">Browse icons</ButtonLink>
             <Command text={`npm install ${SITE.package}`} className="sm:w-[300px]" />
           </div>

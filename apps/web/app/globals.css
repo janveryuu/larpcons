@@ -3,8 +3,6 @@
 @source "../app";
 @source "../components";
 
-/* Centred layout. Left stays available for comparison: see components/layout-switch.tsx */
-@custom-variant mid ([data-align="center"] &);
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {

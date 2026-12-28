@@ -38,11 +38,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/88 backdrop-blur-md">
-      <div className="wrap flex h-16 items-center gap-2 mid:md:grid mid:md:grid-cols-[1fr_auto_1fr] mid:md:gap-0">
-        <Link href="/" className="display mr-auto flex h-11 items-center justify-self-start text-[23px] tracking-[-0.03em] md:mr-6 mid:md:mr-0">
+      <div className="wrap flex h-16 items-center gap-2 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-0">
+        <Link href="/" className="display mr-auto flex h-11 items-center justify-self-start text-[23px] tracking-[-0.03em] md:mr-0">
           {SITE.name.toLowerCase()}
         </Link>
-        <nav aria-label="Main" className="mr-auto hidden md:block mid:mr-0">
+        <nav aria-label="Main" className="hidden md:block">
           <ul className="flex">
             {NAV.map((item) => (
               <li key={item.href}>
@@ -58,7 +58,7 @@ export function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
-        <div className="hidden items-center gap-3 pr-2 sm:flex mid:md:max-lg:hidden">
+        <div className="hidden items-center gap-3 pr-2 sm:flex md:max-lg:hidden">
           <span aria-hidden className="size-3 border-[1.5px] border-current text-muted-foreground" />
           <RoundSlider className="!w-28" thumb={14} label="Site roundness" />
           <span aria-hidden className="size-3 rounded-full border-[1.5px] border-current text-muted-foreground" />

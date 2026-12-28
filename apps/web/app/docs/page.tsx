@@ -94,13 +94,13 @@ export default function DocsPage() {
     <>
       <PageHead title="Docs">Everything fits on one page. Start at the top, or jump to what you need.</PageHead>
       <div className="border-t">
-        <div className="wrap grid lg:grid-cols-[240px_minmax(0,760px)] lg:gap-20 mid:justify-items-center mid:lg:grid-cols-1 mid:lg:gap-0">
-          <nav aria-label="On this page" className="max-lg:border-b max-lg:py-4 lg:py-14 mid:w-full mid:border-b mid:py-3">
-            <ul className="lg:sticky lg:top-24 mid:flex mid:flex-wrap mid:justify-center mid:gap-x-6">
+        <div className="wrap grid justify-items-center">
+          <nav aria-label="On this page" className="w-full border-b py-3">
+            <ul className="flex flex-wrap justify-center gap-x-6">
               {[...SECTIONS, { id: "faq", title: "Questions" }].map((s) => <li key={s.id}><a href={`#${s.id}`} className="inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">{s.title}</a></li>)}
             </ul>
           </nav>
-          <div className="min-w-0 py-14 mid:w-full mid:max-w-[760px]">
+          <div className="min-w-0 py-14 w-full max-w-[760px]">
             {SECTIONS.map((s) => (
               <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="pb-20">
                 <h2 id={`${s.id}-title`} className="display display-3 pb-5">{s.title}</h2>

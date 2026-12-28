@@ -7,11 +7,10 @@ import type { IconVariant } from "@shipcons/react"
 /** The visitor's choices. They live on <html>, so CSS follows without React. */
 export type Theme = "system" | "light" | "dark"
 export type Step = "sharp" | "soft" | "round"
-export type Align = "center" | "left"
-type Look = { round: number; theme: Theme; variant: IconVariant; align: Align }
+type Look = { round: number; theme: Theme; variant: IconVariant }
 
 export const ROUND = 60
-const START: Look = { round: ROUND, theme: "system", variant: "duo", align: "center" }
+const START: Look = { round: ROUND, theme: "system", variant: "duo" }
 const KEY = "look"
 const listeners = new Set<() => void>()
 let look: Look | undefined
@@ -26,7 +25,6 @@ function read(): Look {
       round: typeof saved.round === "number" ? Math.min(100, Math.max(0, saved.round)) : START.round,
       theme: saved.theme === "light" || saved.theme === "dark" ? saved.theme : "system",
       variant: saved.variant === "cut" || saved.variant === "line" ? saved.variant : "duo",
-      align: saved.align === "left" ? "left" : "center",
     }
   } catch {
     // Storage can be blocked. The defaults still work.
@@ -42,7 +40,6 @@ export function setLook(change: Partial<Look>): void {
   const root = document.documentElement
   root.style.setProperty("--rond", String(look.round))
   root.dataset.theme = isDark(look.theme) ? "dark" : "light"
-  root.dataset.align = look.align
   listeners.forEach((call) => call())
   clearTimeout(saving)
   saving = setTimeout(() => {

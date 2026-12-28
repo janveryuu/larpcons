@@ -27,7 +27,7 @@ export function Hold() {
 }
 
 export function Tabs() {
-  const line = (text: string): ReactNode => <p className="text-[15px] text-muted-foreground mid:text-center">{text}</p>
+  const line = (text: string): ReactNode => <p className="text-[15px] text-muted-foreground text-center">{text}</p>
   return (
     <MorphTabs
       label="Plan"
@@ -127,7 +127,7 @@ export function Commands() {
 export function Lines() {
   const [turn, setTurn] = useState(0)
   return (
-    <div className="flex w-full max-w-[460px] flex-col items-start gap-5 mid:items-center mid:text-center">
+    <div className="flex w-full max-w-[460px] flex-col gap-5 items-center text-center">
       <LineReveal key={turn} as="p" className="display display-3">Good motion explains what changed, then gets out of the way.</LineReveal>
       <Button kind="quiet" onClick={() => setTurn((n) => n + 1)}><Icon name="play" />Play again</Button>
     </div>

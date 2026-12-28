@@ -38,9 +38,9 @@ export function IconWall() {
 
   return (
     <section aria-labelledby="wall" className="border-b">
-      <div className="wrap grid gap-6 pt-[clamp(56px,7vw,112px)] pb-8 lg:grid-cols-[1fr_auto] lg:items-end mid:justify-items-center mid:text-center mid:lg:grid-cols-1">
+      <div className="wrap grid gap-6 pt-[clamp(56px,7vw,112px)] pb-8 lg:items-end justify-items-center text-center">
         <h2 id="wall" className="display display-2">{ICONS.length} icons,<br />three ways each</h2>
-        <div className="flex flex-col gap-3 sm:flex-row mid:max-sm:w-full">
+        <div className="flex flex-col gap-3 sm:flex-row max-sm:w-full">
           <label className="relative block sm:w-[280px]">
             <span className="sr-only">Search icons</span>
             <Icon name="search" className="pointer-events-none absolute top-3 left-3.5 text-muted-foreground" live={false} />
@@ -72,7 +72,7 @@ export function IconWall() {
         </div>
       </div>
       <div className="overflow-hidden border-t">
-        <ul ref={grid} data-few={query ? "" : undefined} className={query ? "grid grid-cols-[repeat(auto-fit,minmax(72px,112px))] mid:justify-center" : "-mr-px -mb-px grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-12 2xl:grid-cols-16"}>
+        <ul ref={grid} data-few={query ? "" : undefined} className={query ? "grid grid-cols-[repeat(auto-fit,minmax(72px,112px))] justify-center" : "-mr-px -mb-px grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-12 2xl:grid-cols-16"}>
           {found.map((icon, i) => (
             <li key={icon.name} className={!query && i >= 50 ? "max-sm:hidden" : undefined}>
               <Link
