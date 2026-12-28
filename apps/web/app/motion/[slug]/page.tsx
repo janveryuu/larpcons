@@ -7,6 +7,7 @@ import { Suspense } from "react"
 import { Code } from "@/components/code"
 import { Command } from "@/components/copy"
 import { Demo } from "@/components/demos"
+import { tint } from "@/lib/collections"
 import { COMPONENTS } from "@/lib/components"
 import { SITE } from "@/lib/site"
 import { Bone } from "@/registry/motion/skeleton-swap"
@@ -28,7 +29,7 @@ export default function MotionItemPage({ params }: PageProps<"/motion/[slug]">) 
   return (
     <div className="wrap pt-6 pb-24">
       <nav aria-label="Breadcrumb" className="text-center"><Link href="/motion" className="inline-flex min-h-11 items-center text-[15px] text-muted-foreground transition-colors hover:text-foreground">All components</Link></nav>
-      <Suspense fallback={<div aria-hidden><Bone className="mt-4 h-28 w-2/3" /><Bone className="mt-10 h-[440px] rounded-lg" /></div>}>
+      <Suspense fallback={<div aria-hidden><Bone className="mt-4 h-28 w-2/3" /><Bone className="mt-10 h-[520px] rounded-lg" /></div>}>
         <Content slug={params.then((p) => p.slug)} />
       </Suspense>
     </div>
@@ -47,7 +48,7 @@ async function Content({ slug: wanted }: { slug: Promise<string> }) {
     <>
       <h1 className="display display-2 mt-2 text-center">{item.name}</h1>
       <p className="lead mt-4 max-w-[52ch] mx-auto text-center">{item.summary}</p>
-      <div className="mt-10 grid min-h-[440px] place-items-center rounded-lg border bg-card px-2 py-6 sm:px-6 max-[375px]:[zoom:0.86] [&>*]:max-w-full"><Demo slug={slug} /></div>
+      <div style={tint(item.group)} className="mt-10 grid min-h-[520px] place-items-center overflow-clip rounded-[calc(var(--rond)*0.48px)] bg-(--cell) px-2 py-6 sm:px-6 max-[375px]:[zoom:0.86] [&>*]:max-w-full"><Demo slug={slug} /></div>
 
       <div className="mx-auto grid gap-14 max-w-[760px] pt-20">
         <div className="grid content-start gap-12">

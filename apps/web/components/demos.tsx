@@ -9,6 +9,15 @@ const basic = (name: Exclude<keyof typeof import("@/components/demos/basics"), "
 
 // Each demo is its own download, so a page only pays for what it shows.
 const DEMOS: Record<string, ComponentType> = {
+  "foil-cards": dynamic(() => import("@/components/demos/foil-cards"), { loading }),
+  "ferro-button": dynamic(() => import("@/components/demos/ferro-button"), { loading }),
+  "window-weather": dynamic(() => import("@/components/demos/window-weather"), { loading }),
+  "window-seat": dynamic(() => import("@/components/demos/window-seat"), { loading }),
+  billfold: dynamic(() => import("@/components/demos/billfold"), { loading }),
+  "cookie-jar": dynamic(() => import("@/components/demos/cookie-jar"), { loading }),
+  "tear-ticket": dynamic(() => import("@/components/demos/tear-ticket"), { loading }),
+  "swatch-fan": dynamic(() => import("@/components/demos/swatch-fan"), { loading }),
+  thumbwheel: dynamic(() => import("@/components/demos/thumbwheel"), { loading }),
   "slab-stack": dynamic(() => import("@/components/demos/slab-stack"), { loading }),
   envelope: dynamic(() => import("@/components/demos/envelope"), { loading }),
   shredder: dynamic(() => import("@/components/demos/shredder"), { loading }),

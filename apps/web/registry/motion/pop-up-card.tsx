@@ -40,14 +40,14 @@ export function PopUpCard({ cover, back, layers, label, defaultOpen = false, onO
     <button
       type="button"
       aria-expanded={open}
-      aria-label={label}
       onClick={() => {
         setOpen(!open)
         onOpenChange?.(!open)
       }}
       className={`relative block h-[272px] w-[300px] rounded-xl perspective-[1100px] ${className}`}
     >
-      <motion.span aria-hidden style={{ rotateX: view, rotateY: turn, y: down }} className="absolute top-[70px] left-8 block h-[136px] w-[236px] transform-3d">
+      <span className="sr-only">{label} </span>
+      <motion.span style={{ rotateX: view, rotateY: turn, y: down }} className="absolute top-[70px] left-8 block h-[136px] w-[236px] transform-3d">
         <span style={{ width: W, height: DEPTH, transform: `translateY(${DEPTH / 2}px) rotateX(90deg)` }} className="absolute top-0 left-0 block rounded-md bg-card shadow-[inset_0_0_0_1px_var(--border)]">
           <motion.span style={{ opacity: shadow }} className="absolute inset-0 rounded-md bg-linear-to-b from-foreground to-transparent" />
         </span>

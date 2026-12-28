@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function MotionPage() {
   return (
     <>
-      <PageHead title="Motion you can press">
+      <PageHead short title="Motion you can press">
         {COMPONENTS.length} components for React, most of them built on an object you already know how to use. Each works from the keyboard and has a calmer version for people who prefer less motion.
       </PageHead>
       <MotionWall />

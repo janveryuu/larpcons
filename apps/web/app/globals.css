@@ -8,6 +8,7 @@
 :root {
   --rond: 60; /* 0 sharp, 100 round. The header control writes it. */
   --radius: calc(var(--rond) * 0.2px);
+  --cell: #f1f1f0;
   --loaded: #2f62ff; /* The cartridge in the homepage console */
   --loaded-ink: #fff;
 }
@@ -37,6 +38,7 @@
 }
 
 [data-theme="dark"] {
+  --cell: #171717;
   color-scheme: dark;
   --background: #0b0b0b;
   --foreground: #f1f1f1;
@@ -397,4 +399,16 @@
   from {
     stroke-dashoffset: 1;
   }
+}
+
+/* The library wall. Each cell gets its column and row from lib/wall.ts, so the source order stays the reading order. */
+.wall-cells { display: grid; gap: 12px; }
+.wall-cell { height: var(--h); border-radius: calc(var(--rond) * 0.48px); content-visibility: auto; contain-intrinsic-size: auto var(--h); }
+@media (width >= 48rem) {
+  .wall-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 4px; row-gap: 0; }
+  .wall-cell { grid-area: var(--r2) / var(--c2) / span var(--s2); }
+}
+@media (width >= 72rem) {
+  .wall-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wall-cell { height: var(--h3); contain-intrinsic-size: auto var(--h3); grid-area: var(--r3) / var(--c3) / span var(--s3); }
 }

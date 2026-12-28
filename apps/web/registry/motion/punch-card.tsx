@@ -60,7 +60,7 @@ export function PunchCard({ value, onValueChange, total = 10, title, reward, rew
             >
               <p className="flex justify-between px-6 pt-5 text-[15px] leading-5">
                 <span className="font-semibold">{title}</span>
-                <span className="tabular-nums opacity-70">{value} of {total}</span>
+                <span className="tabular-nums">{value} of {total}</span>
               </p>
               {Array.from({ length: total }, (_, i) => {
                 const last = i === total - 1

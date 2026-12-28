@@ -13,3 +13,10 @@ export const COLLECTIONS = [
 export type Collection = (typeof COLLECTIONS)[number]
 export type Group = Collection["name"]
 export const collection = (name: Group): Collection => COLLECTIONS.find((c) => c.name === name)!
+
+/** Components that ship in black and white wear the colour of their collection on this site, through --primary. */
+export function tint(name: Group): Record<string, string> {
+  if (name === "Navigation" || name === "Status") return {}
+  const { color, ink } = collection(name)
+  return { "--primary": color, "--primary-foreground": ink }
+}
