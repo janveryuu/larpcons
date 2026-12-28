@@ -32,9 +32,9 @@ write("lib/generated/ui.json", Object.fromEntries(STEPS.map((s) => [s, only(pack
 
 mkdirSync(join(web, "public/fonts"), { recursive: true })
 for (const [from, to] of [
-  ["ShipconsDisplay-Variable.woff2", "fonts"], ["ShipconsText-Web.woff2", "fonts"],
-  ["ShipconsDisplay-Variable.woff2", "public/fonts"], ["ShipconsDisplay-Variable.ttf", "public/fonts"],
-  ["ShipconsText-Variable.woff2", "public/fonts"], ["ShipconsText-Variable.ttf", "public/fonts"], ["ShipconsText-Web.woff2", "public/fonts"], ["ShipconsText-Latin.woff2", "public/fonts"],
+  ["LarpconsDisplay-Variable.woff2", "fonts"], ["LarpconsText-Web.woff2", "fonts"],
+  ["LarpconsDisplay-Variable.woff2", "public/fonts"], ["LarpconsDisplay-Variable.ttf", "public/fonts"],
+  ["LarpconsText-Variable.woff2", "public/fonts"], ["LarpconsText-Variable.ttf", "public/fonts"], ["LarpconsText-Web.woff2", "public/fonts"], ["LarpconsText-Latin.woff2", "public/fonts"],
 ]) {
   const source = join(font, "dist", from)
   if (existsSync(source)) copyFileSync(source, join(web, to, from))

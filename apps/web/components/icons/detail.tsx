@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import type { IconPath, IconVariant } from "@shipcons/react"
+import type { IconPath, IconVariant } from "@larpcons/react"
 import { Glyph } from "@/components/glyph"
 import { IconActions } from "@/components/icons/actions"
 import { Stage } from "@/components/icons/stage"

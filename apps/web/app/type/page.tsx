@@ -14,13 +14,13 @@ export const metadata: Metadata = {
 
 const css = `@font-face {
   font-family: "${SITE.name} Display";
-  src: url("/fonts/ShipconsDisplay-Variable.woff2") format("woff2");
+  src: url("/fonts/LarpconsDisplay-Variable.woff2") format("woff2");
   font-weight: 300 800;
   font-display: swap;
 }
 @font-face {
   font-family: "${SITE.name} Text";
-  src: url("/fonts/ShipconsText-Web.woff2") format("woff2");
+  src: url("/fonts/LarpconsText-Web.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
 }
@@ -35,11 +35,11 @@ h1, h2 {
 }`
 
 const FILES = [
-  ["ShipconsDisplay-Variable.woff2", "Display for websites", "Weight 300 to 800, roundness 0 to 100"],
-  ["ShipconsText-Web.woff2", "Text for websites", "Western European letters, weight 400 to 700, roundness 0 to 100"],
-  ["ShipconsText-Variable.woff2", "Text, everything", "Adds Cyrillic, Vietnamese, weight 100 to 900 and optical size"],
-  ["ShipconsDisplay-Variable.ttf", "Display for design apps", "TTF for Figma and your computer"],
-  ["ShipconsText-Variable.ttf", "Text for design apps", "TTF for Figma and your computer"],
+  ["LarpconsDisplay-Variable.woff2", "Display for websites", "Weight 300 to 800, roundness 0 to 100"],
+  ["LarpconsText-Web.woff2", "Text for websites", "Western European letters, weight 400 to 700, roundness 0 to 100"],
+  ["LarpconsText-Variable.woff2", "Text, everything", "Adds Cyrillic, Vietnamese, weight 100 to 900 and optical size"],
+  ["LarpconsDisplay-Variable.ttf", "Display for design apps", "TTF for Figma and your computer"],
+  ["LarpconsText-Variable.ttf", "Text for design apps", "TTF for Figma and your computer"],
 ]
 
 export default function TypePage() {

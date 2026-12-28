@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react"
 import { flushSync } from "react-dom"
-import type { IconVariant } from "@shipcons/react"
+import type { IconVariant } from "@larpcons/react"
 
 /** The visitor's choices. They live on <html>, so CSS follows without React. */
 export type Theme = "system" | "light" | "dark"

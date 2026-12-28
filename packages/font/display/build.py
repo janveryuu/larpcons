@@ -1,4 +1,4 @@
-"""Turns the drawings from masters.mjs into the Shipcons Display variable font."""
+"""Turns the drawings from masters.mjs into the Larpcons Display variable font."""
 import json, sys
 from pathlib import Path
 
@@ -12,7 +12,7 @@ HERE = Path(__file__).parent
 DIST = HERE.parent / "dist"
 BUILD = HERE.parent / "build"
 DIST.mkdir(exist_ok=True)
-FAMILY = "Shipcons Display"
+FAMILY = "Larpcons Display"
 XH, CAP, ASC, DESC = 530, 710, 750, -200
 
 data = json.loads((BUILD / "display.json").read_text())
@@ -66,9 +66,9 @@ def master(m):
     info.openTypeHheaLineGap = info.openTypeOS2TypoLineGap = 0
     info.openTypeOS2WinAscent, info.openTypeOS2WinDescent = 1040, 260
     info.openTypeOS2Selection = [7]
-    info.openTypeOS2VendorID = "SHIP"
+    info.openTypeOS2VendorID = "LARP"
     info.versionMajor, info.versionMinor = 1, 0
-    info.copyright = "Copyright 2026 The Shipcons Project Authors"
+    info.copyright = "Copyright 2026 The Larpcons Project Authors"
     info.openTypeNameLicense = "This Font Software is licensed under the SIL Open Font License, Version 1.1."
     info.openTypeNameLicenseURL = "https://openfontlicense.org"
     for name, g in glyphs.items():
@@ -129,8 +129,8 @@ for record in font["name"].names:
     if record.nameID in (2, 17): record.string = "Regular"
     if record.nameID == 4: record.string = FAMILY
     if record.nameID == 6: record.string = FAMILY.replace(" ", "")
-font.save(DIST / "ShipconsDisplay-Variable.ttf")
+font.save(DIST / "LarpconsDisplay-Variable.ttf")
 font.flavor = "woff2"
-font.save(DIST / "ShipconsDisplay-Variable.woff2")
+font.save(DIST / "LarpconsDisplay-Variable.woff2")
 missing = [chr(c) for c in [*range(0x20, 0x7F), *range(0xA0, 0x100)] if c not in font.getBestCmap()]
-print(len(font.getGlyphOrder()), "glyphs", (DIST / "ShipconsDisplay-Variable.woff2").stat().st_size, "bytes; not drawn:", " ".join(missing))
+print(len(font.getGlyphOrder()), "glyphs", (DIST / "LarpconsDisplay-Variable.woff2").stat().st_size, "bytes; not drawn:", " ".join(missing))

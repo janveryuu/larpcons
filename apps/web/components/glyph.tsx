@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { playIcon, type IconPath, type IconVariant } from "@shipcons/react"
+import { playIcon, type IconPath, type IconVariant } from "@larpcons/react"
 import ui from "@/lib/generated/ui.json"
 import { useStep, type Step } from "@/lib/look"
 

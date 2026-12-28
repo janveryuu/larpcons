@@ -11,8 +11,8 @@ const is = (name, ok, got = "") => {
   if (!ok) failed++
   console.log(`${ok ? " ok  " : "FAIL "} ${name}${ok || got === "" ? "" : `: ${JSON.stringify(got)}`}`)
 }
-/** A page answers the keyboard once React has taken over its buttons. */
-const live = (page) => page.waitForFunction(() => { const el = document.querySelector("main button") ?? document.querySelector("header button"); return el && Object.keys(el).some((k) => k.startsWith("__reactProps")) })
+/** A page answers the keyboard once React has taken over all its buttons. Demos arrive in their own files, so the last one counts. */
+const live = (page) => page.waitForFunction(() => { const all = [...document.querySelectorAll("main button")]; if (!all.length) all.push(document.querySelector("header button")); return all.every((el) => el && Object.keys(el).some((k) => k.startsWith("__reactProps"))) })
 async function part(name, options, run) {
   if (wanted && wanted !== name) return
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], acceptDownloads: true, ...options })
@@ -182,6 +182,7 @@ await part("motion", {}, async (page, open) => {
 
 await part("motion2", {}, async (page, open) => {
   await open("/motion/command-menu")
+  await page.getByRole("button", { name: /Open the menu/ }).waitFor(); await live(page)
   await page.keyboard.press("Control+k"); await page.waitForTimeout(400)
   is("Ctrl K opens the menu", await page.getByRole("dialog").isVisible())
   await page.keyboard.type("remove"); await page.waitForTimeout(200); await page.keyboard.press("Enter"); await page.waitForTimeout(400)

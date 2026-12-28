@@ -2,6 +2,7 @@ import Link from "next/link"
 import { NAV, SITE } from "@/lib/site"
 
 const MORE = [
+  { href: `https://github.com/${SITE.repo}`, label: "GitHub" },
   { href: "/changelog", label: "Changelog" },
   { href: "/license", label: "Licences" },
   { href: "/llms.txt", label: "For AI agents" },
@@ -23,7 +24,7 @@ export function Footer() {
         ))}
       </div>
       <div aria-hidden className="wrap overflow-hidden">
-        <p className="display -mb-[0.12em] text-center leading-[0.86] select-none" style={{ fontSize: "min(22.6vw, 346px)" }}>
+        <p className="display -mb-[0.12em] text-center leading-[0.86] select-none" style={{ fontSize: "min(23.6vw, 362px)" }}>
           {SITE.name.toLowerCase()}
         </p>
       </div>

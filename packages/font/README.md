@@ -1,4 +1,4 @@
-# Shipcons Display and Shipcons Text
+# Larpcons Display and Larpcons Text
 
 | | Display | Text |
 | --- | --- | --- |

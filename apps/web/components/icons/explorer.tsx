@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useDeferredValue, useEffect, useRef, useState } from "react"
-import type { IconVariant } from "@shipcons/react"
+import type { IconVariant } from "@larpcons/react"
 import { Button, buttonClass } from "@/components/button"
 import { CopyButton } from "@/components/copy"
 import { Glyph, Icon } from "@/components/glyph"

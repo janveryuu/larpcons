@@ -1,4 +1,4 @@
-import type { IconVariant } from "@shipcons/react"
+import type { IconVariant } from "@larpcons/react"
 import type { IconMeta } from "@/lib/icons"
 import { SITE } from "@/lib/site"
 

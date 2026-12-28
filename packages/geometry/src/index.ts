@@ -1,5 +1,5 @@
 /**
- * Every Shipcons shape is described once, as points with a radius range.
+ * Every Larpcons shape is described once, as points with a radius range.
  * `round` (0 to 1) picks where in that range each corner sits, so one drawing
  * covers sharp to soft. The point count never changes with `round`, which is
  * what lets the display font interpolate.

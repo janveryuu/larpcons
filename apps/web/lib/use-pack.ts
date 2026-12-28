@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import type { IconVariant } from "@shipcons/react"
+import type { IconVariant } from "@larpcons/react"
 import softDuo from "@/lib/generated/soft-duo.json"
 import type { Pack } from "@/lib/icons"
 import type { Step } from "@/lib/look"

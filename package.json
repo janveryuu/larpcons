@@ -1,5 +1,5 @@
 {
-  "name": "shipcons-monorepo",
+  "name": "larpcons-monorepo",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.22.0",
@@ -11,7 +11,7 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "lint": "pnpm --filter web lint",
-    "typecheck": "pnpm --filter @shipcons/react exec tsc -p . --noEmit && pnpm --filter web typecheck",
-    "generate": "node scripts/skills.mjs && pnpm --filter @shipcons/react build && pnpm --filter web prepare:data"
+    "typecheck": "pnpm --filter @larpcons/react exec tsc -p . --noEmit && pnpm --filter web typecheck",
+    "generate": "node scripts/skills.mjs && pnpm --filter @larpcons/react build && pnpm --filter web prepare:data"
   }
 }

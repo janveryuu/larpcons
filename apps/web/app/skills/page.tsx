@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Code } from "@/components/code"
 import { Command } from "@/components/copy"
 import { PageHead } from "@/components/page-head"
-import { repoSlug } from "@/lib/site"
+import { SITE } from "@/lib/site"
 import { SKILLS } from "@/lib/skills"
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ PASS  invoice follows the rules at every roundness.`
 export default function SkillsPage() {
   return (
     <>
-      <PageHead title="Skills for your agent" action={<Command text={`npx skills add ${repoSlug}`} className="lg:w-[400px]" />}>
+      <PageHead title="Skills for your agent" action={<Command text={`npx skills add ${SITE.repo}`} className="lg:w-[400px]" />}>
         A skill is a folder of instructions your coding agent reads when it needs them. These three work in Claude Code, Codex, Cursor and other agents that support skills.
       </PageHead>
       {SKILLS.map((skill) => (
@@ -37,8 +37,8 @@ export default function SkillsPage() {
             <div className="grid min-w-0 gap-6">
               <p className="max-w-[60ch] text-muted-foreground mx-auto text-center">{skill.detail}</p>
               <p className="display display-3 border-y py-6 text-center">“{skill.ask}”</p>
-              {skill.slug === "shipcons-draw" ? <Code title="What the checker prints" code={CHECK} /> : null}
-              <Command text={`npx skills add ${repoSlug} --skill ${skill.slug}`} />
+              {skill.slug === "larpcons-draw" ? <Code title="What the checker prints" code={CHECK} /> : null}
+              <Command text={`npx skills add ${SITE.repo} --skill ${skill.slug}`} />
             </div>
           </div>
         </section>

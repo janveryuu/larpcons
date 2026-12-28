@@ -1,5 +1,5 @@
 ---
-name: shipcons-motion
+name: larpcons-motion
 description: Decide whether something in an interface should move, then choose what moves, how long and on which curve, and write it with a reduced-motion version. Use when adding, fixing or tuning animation in a web interface - hover and press feedback, menus, dialogs, tabs, lists, page changes, drag gestures, loading states - or when motion feels slow, heavy, jumpy or generic.
 ---
 
@@ -70,4 +70,4 @@ Keep changes of colour and opacity. Remove travel, scaling, blur and parallax. P
 
 Tell the person, in a few lines: what moves, why, the duration and curve, and what happens with reduced motion. If you decided against an animation, say which and why.
 
-Shipcons has ready components for the common cases (`hold-button`, `morph-tabs`, `sheet`, `toast-stack` and others). Install one instead of rebuilding it when it fits.
+Larpcons has ready components for the common cases (`hold-button`, `morph-tabs`, `sheet`, `toast-stack` and others). Install one instead of rebuilding it when it fits.

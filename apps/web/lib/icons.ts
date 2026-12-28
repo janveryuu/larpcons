@@ -1,4 +1,4 @@
-import type { IconPath, IconVariant } from "@shipcons/react"
+import type { IconPath, IconVariant } from "@larpcons/react"
 import meta from "@/lib/generated/meta.json"
 
 export type IconMeta = { name: string; component: string; group: string; tags: string[] }

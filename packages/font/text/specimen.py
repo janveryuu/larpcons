@@ -4,7 +4,7 @@ from pathlib import Path
 root = Path(__file__).parent.parent
 b = lambda p: base64.b64encode(Path(p).read_bytes()).decode()
 allo = next(iter(sorted((root / "build").glob("allo-*/**/*ariable*.woff2"))), None)
-faces = [("Shipcons Text", b(root / "dist/ShipconsText-Latin.woff2"))] + ([("Allo", b(allo))] if allo else [])
+faces = [("Larpcons Text", b(root / "dist/LarpconsText-Latin.woff2"))] + ([("Allo", b(allo))] if allo else [])
 para = "Good text disappears. You read a paragraph, not the letters, so every curve has to be calm enough to forget. Il1 O0 rn m, 2026 &amp; ₱1,250.00 “quoted” señor café."
 css = "".join(f"@font-face{{font-family:'{n}';src:url(data:font/woff2;base64,{d});font-weight:100 900}}" for n, d in faces)
 col = ""

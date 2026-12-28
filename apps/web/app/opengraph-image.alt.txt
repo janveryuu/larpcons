@@ -1,1 +1,1 @@
-Shipcons: icons, type and motion that share one shape
+Larpcons: icons, type and motion that share one shape

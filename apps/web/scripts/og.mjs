@@ -5,7 +5,7 @@ import { chromium } from "playwright-core"
 import { SITE } from "../lib/site.ts"
 
 const web = join(import.meta.dirname, "..")
-const font = readFileSync(join(web, "fonts/ShipconsDisplay-Variable.woff2")).toString("base64")
+const font = readFileSync(join(web, "fonts/LarpconsDisplay-Variable.woff2")).toString("base64")
 const icons = JSON.parse(readFileSync(join(web, "lib/generated/soft-duo.json"), "utf8"))
 const row = ["bell", "folder", "camera", "calendar", "chat", "lock", "music", "gift"]
   .map((n) => `<div><svg viewBox="0 0 24 24" width="76" height="76">${icons[n].map((p) => `<path fill="#f5f5f5" opacity="${p[1] ? 0.45 : 1}" d="${p[0]}"/>`).join("")}</svg></div>`).join("")

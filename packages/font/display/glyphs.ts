@@ -1,5 +1,5 @@
 /**
- * Shipcons Display: every letter is a skeleton drawn by the same idea as the icons.
+ * Larpcons Display: every letter is a skeleton drawn by the same idea as the icons.
  * Units per em 1000. y points up here. Each glyph returns closed contours whose point
  * count never depends on weight or roundness, so the masters interpolate.
  */

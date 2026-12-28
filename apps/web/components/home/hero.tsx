@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { animate } from "motion/react"
-import type { IconPath } from "@shipcons/react"
+import type { IconPath } from "@larpcons/react"
 import Link from "next/link"
 import { ButtonLink } from "@/components/button"
 import { Command } from "@/components/copy"

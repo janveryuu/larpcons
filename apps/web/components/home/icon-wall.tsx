@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useDeferredValue, useRef, useState } from "react"
-import { playIcon } from "@shipcons/react"
+import { playIcon } from "@larpcons/react"
 import { buttonClass } from "@/components/button"
 import { Glyph, Icon } from "@/components/glyph"
 import { findIcons, ICONS, STYLES } from "@/lib/icons"

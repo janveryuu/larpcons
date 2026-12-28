@@ -1,6 +1,6 @@
 import { COMPONENTS } from "@/lib/components"
 import { ICONS } from "@/lib/icons"
-import { repoSlug, SITE } from "@/lib/site"
+import { SITE } from "@/lib/site"
 import { SKILLS } from "@/lib/skills"
 
 /** Everything a coding agent needs, in one plain file. */
@@ -29,7 +29,7 @@ ${COMPONENTS.map((c) => `- ${c.slug}: ${c.summary} Needs: ${c.needs.join(", ") |
 
 ## Skills
 
-Install: npx skills add ${repoSlug} --skill <slug>
+Install: npx skills add ${SITE.repo} --skill <slug>
 
 ${SKILLS.map((s) => `- ${s.slug}: ${s.job}`).join("\n")}
 

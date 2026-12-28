@@ -7,13 +7,13 @@ import { SITE } from "@/lib/site"
 import "./globals.css"
 
 const headline = localFont({
-  src: "../fonts/ShipconsDisplay-Variable.woff2",
+  src: "../fonts/LarpconsDisplay-Variable.woff2",
   variable: "--font-headline",
   weight: "300 800",
   display: "swap",
 })
 const text = localFont({
-  src: "../fonts/ShipconsText-Web.woff2",
+  src: "../fonts/LarpconsText-Web.woff2",
   variable: "--font-text",
   weight: "400 700",
   display: "swap",

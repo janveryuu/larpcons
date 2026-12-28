@@ -1,5 +1,5 @@
 {
-  "name": "@shipcons/react",
+  "name": "@larpcons/react",
   "version": "0.1.0",
   "description": "Premium animated icons for React. Three styles, zero dependencies.",
   "license": "MIT",
@@ -34,7 +34,7 @@
     "react": ">=18"
   },
   "devDependencies": {
-    "@shipcons/geometry": "workspace:*",
+    "@larpcons/geometry": "workspace:*",
     "@types/react": "^19",
     "typescript": "^5"
   }

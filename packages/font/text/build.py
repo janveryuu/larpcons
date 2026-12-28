@@ -20,14 +20,14 @@ BUILD, DIST = ROOT / "build", ROOT / "dist"
 COMMIT = "966975b4ea954dcdbb8eabd15e4fbfa313433775"
 SRC = BUILD / f"allo-{COMMIT}"
 ARCHIVE = BUILD / "allo.tar.gz"
-FAMILY = "Shipcons Text"
+FAMILY = "Larpcons Text"
 VERSION = (0, 1)
 
 SQUARE = 0.2    # how far each bowl curve moves towards a corner, 0 to 1
 NARROW = 0.97
 BOWL = 44       # shorter curves are corners, which belong to the ROND axis
 SLANT = math.tan(math.radians(9))
-CREDIT = ("Copyright 2026 The Shipcons Authors. Based on Allo, Copyright 2026 Josh Puckett (https://joshpuckett.me). "
+CREDIT = ("Copyright 2026 The Larpcons Authors. Based on Allo, Copyright 2026 Josh Puckett (https://joshpuckett.me). "
           "Portions Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)")
 TAILED = ["l", "lacute", "lcaron", "lcommaaccent", "ldot", "ldotbelow", "lslash"]
 
@@ -120,9 +120,9 @@ def rename(font, family):
             setattr(i, key, re.sub(r"Allo ?Variable|Allo", new, v))
     i.copyright = CREDIT
     i.trademark = None
-    i.openTypeNameDesigner = "The Shipcons Authors, after Josh Puckett and Rasmus Andersson"
+    i.openTypeNameDesigner = "The Larpcons Authors, after Josh Puckett and Rasmus Andersson"
     i.openTypeNameDesignerURL = i.openTypeNameManufacturerURL = None
-    i.openTypeNameManufacturer = "Shipcons"
+    i.openTypeNameManufacturer = "Larpcons"
     i.openTypeNameDescription = None
     i.versionMajor, i.versionMinor = VERSION
     i.openTypeNameVersion = None
@@ -185,9 +185,9 @@ def variable():
     allo.exact_small(tt, allo.CONFIG["smallShift"])
     allo.drop_unreachable(tt)
     allo.smooth_unhinted(tt)
-    save(tt, "ShipconsText-Variable")
+    save(tt, "LarpconsText-Variable")
     # Lighter web file: Latin only, for sites that do not need Cyrillic or Vietnamese.
-    latin(tt, "ShipconsText-Latin")
+    latin(tt, "LarpconsText-Latin")
 
 
 def web():
@@ -195,15 +195,15 @@ def web():
     from fontTools import subset
     from fontTools.ttLib import TTFont
     from fontTools.varLib.instancer import instantiateVariableFont
-    tt = TTFont(DIST / "ShipconsText-Variable.ttf")
+    tt = TTFont(DIST / "LarpconsText-Variable.ttf")
     o = subset.Options(layout_features=["kern", "mark", "mkmk", "ccmp", "locl", "calt", "tnum", "cv03"], name_IDs=["*"], notdef_outline=True, glyph_names=False)
     s = subset.Subsetter(o)
     s.populate(unicodes=[*range(0x20, 0x7F), *range(0xA0, 0x100), 0x152, 0x153, 0x160, 0x161, 0x178, 0x17D, 0x17E, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x20AC, 0x20B1, 0x2122, *range(0x2190, 0x2194), 0x2212, 0x2318])
     s.subset(tt)
     tt = instantiateVariableFont(tt, {"opsz": 16, "wght": (400, 400, 700)})
     tt.flavor = "woff2"
-    tt.save(DIST / "ShipconsText-Web.woff2")
-    print("ShipconsText-Web", (DIST / "ShipconsText-Web.woff2").stat().st_size // 1024, "KB,", len(tt.getGlyphOrder()), "glyphs")
+    tt.save(DIST / "LarpconsText-Web.woff2")
+    print("LarpconsText-Web", (DIST / "LarpconsText-Web.woff2").stat().st_size // 1024, "KB,", len(tt.getGlyphOrder()), "glyphs")
 
 
 def latin(tt, stem):
@@ -232,7 +232,7 @@ def oblique(path):
     tt = compileTTF(f, removeOverlaps=False, useProductionNames=False)
     tt.flavor = "woff2"
     DIST.mkdir(exist_ok=True)
-    tt.save(DIST / f"{Path(path).stem.replace('Allo', 'ShipconsText')}.woff2")
+    tt.save(DIST / f"{Path(path).stem.replace('Allo', 'LarpconsText')}.woff2")
     return Path(path).stem
 
 

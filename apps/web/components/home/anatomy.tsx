@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react"
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
-import type { IconPath } from "@shipcons/react"
+import type { IconPath } from "@larpcons/react"
 import { useStill } from "@/lib/use-still"
 import softDuo from "@/lib/generated/soft-duo.json"
 

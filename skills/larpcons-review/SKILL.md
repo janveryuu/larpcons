@@ -1,5 +1,5 @@
 ---
-name: shipcons-review
+name: larpcons-review
 description: Review an interface before it ships and list what makes it look or feel unfinished, worst first, each with the file, line and exact change. Use when someone asks for a UI review, design feedback, polish, a check before launch, or says a screen looks generic, off, cheap or AI-made. Reads and reports only, unless asked to fix.
 ---
 

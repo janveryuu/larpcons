@@ -1,4 +1,4 @@
-# The Shipcons site
+# The Larpcons site
 
 Next.js 16, Tailwind 4, Base UI and Motion.
 

@@ -6,7 +6,7 @@ import { Faq } from "@/components/faq"
 import { PageHead } from "@/components/page-head"
 import { COMPONENTS } from "@/lib/components"
 import { FAQ } from "@/lib/faq"
-import { repoSlug, SITE } from "@/lib/site"
+import { SITE } from "@/lib/site"
 
 export const metadata: Metadata = { title: "Docs", description: "Install the icons, fonts, motion components and skills, and change how they look and move." }
 
@@ -72,7 +72,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>Download the files from <A href="/type">the type page</A>. In Next.js, load them like this:</p>
-        <Code title="layout.tsx" code={`import localFont from "next/font/local"\n\nconst display = localFont({\n  src: "./ShipconsDisplay-Variable.woff2",\n  weight: "300 800",\n  variable: "--font-display",\n})`} />
+        <Code title="layout.tsx" code={`import localFont from "next/font/local"\n\nconst display = localFont({\n  src: "./LarpconsDisplay-Variable.woff2",\n  weight: "300 800",\n  variable: "--font-display",\n})`} />
         <p>Set roundness with the ROND axis. Use one value for both fonts and pick the icon set nearest to it: sharp under 30, soft up to 80, round above.</p>
         <Code title="styles.css" code={`html {\n  font-variation-settings: "ROND" 60;\n}`} />
       </>
@@ -82,7 +82,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     id: "skills", title: "Skills",
     body: (
       <>
-        <Code title="Terminal" code={`npx skills add ${repoSlug}`} />
+        <Code title="Terminal" code={`npx skills add ${SITE.repo}`} />
         <p>Then ask in plain words, such as “draw an icon for invoice”. Read what each one does on <A href="/skills">the skills page</A>. Agents can also read <A href="/llms.txt">llms.txt</A>, one plain file with every icon and component.</p>
       </>
     ),

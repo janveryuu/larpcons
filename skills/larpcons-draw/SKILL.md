@@ -1,16 +1,16 @@
 ---
-name: shipcons-draw
-description: Draw a new icon that matches the Shipcons set, as clean SVG and a React component, and prove it follows the rules with a checker script. Use when someone needs an icon that Shipcons does not have, asks for a custom or missing icon, or wants an existing icon redrawn in the Shipcons style.
+name: larpcons-draw
+description: Draw a new icon that matches the Larpcons set, as clean SVG and a React component, and prove it follows the rules with a checker script. Use when someone needs an icon that Larpcons does not have, asks for a custom or missing icon, or wants an existing icon redrawn in the Larpcons style.
 ---
 
-# Draw a Shipcons icon
+# Draw a Larpcons icon
 
 You write points, not path strings. A script turns them into SVG and measures the result.
 Do not hand over an icon until `check.mjs` prints `PASS`.
 
 ## 1. Decide what to draw
 
-1. Look for it first. If the project has `@shipcons/react`, search its exports. A synonym often exists ("bin" is `trash`).
+1. Look for it first. If the project has `@larpcons/react`, search its exports. A synonym often exists ("bin" is `trash`).
 2. Name the one object people picture. If you need two objects to explain the idea, pick the more common one.
 3. Split it into **two or three parts**. One part is the front (`tone: 1`), the rest are the back (`tone: 2`). The front is the piece that carries the meaning or would move: the flap of an envelope, the clapper of a bell.
 

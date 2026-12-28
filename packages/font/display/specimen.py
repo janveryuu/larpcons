@@ -2,7 +2,7 @@
 import base64
 from pathlib import Path
 root = Path(__file__).parent.parent
-f = base64.b64encode((root / "dist/ShipconsDisplay-Variable.woff2").read_bytes()).decode()
+f = base64.b64encode((root / "dist/LarpconsDisplay-Variable.woff2").read_bytes()).decode()
 rows = [("abcdefghijklmnopqrstuvwxyz", 64), ("ABCDEFGHIJKLMNOPQRSTUVWXYZ", 60), ("0123456789 &@#$%€£¥₱?!", 60), ("“Quote” ‘it’ (a) [b] {c} *+−=<>~ .,:; →←↑↓ ©®™ «» /\\|", 44), ("ñéüçåøæœßðþ ÑÉÜÇÅØÆŒ", 50)]
 css = f"@font-face{{font-family:D;src:url(data:font/woff2;base64,{f});font-weight:300 800}}body{{font-family:D;margin:24px;background:#fff;color:#111;font-feature-settings:'kern'}}div{{line-height:1.15;white-space:nowrap}}small{{font:11px sans-serif;color:#888}}"
 out = []

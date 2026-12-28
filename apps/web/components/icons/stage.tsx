@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef } from "react"
-import { playIcon, type IconPath, type IconVariant } from "@shipcons/react"
+import { playIcon, type IconPath, type IconVariant } from "@larpcons/react"
 import { Button } from "@/components/button"
 import { Glyph, Icon } from "@/components/glyph"
 

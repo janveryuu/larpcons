@@ -1,6 +1,6 @@
 "use client"
 
-import type { IconPath, IconVariant } from "@shipcons/react"
+import type { IconPath, IconVariant } from "@larpcons/react"
 import { Button } from "@/components/button"
 import { CopyButton } from "@/components/copy"
 import { Icon } from "@/components/glyph"

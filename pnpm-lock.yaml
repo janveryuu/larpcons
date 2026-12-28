@@ -13,10 +13,10 @@ importers:
       '@base-ui/react':
         specifier: ^1.10.0
         version: 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@shipcons/geometry':
+      '@larpcons/geometry':
         specifier: workspace:*
         version: link:../../packages/geometry
-      '@shipcons/react':
+      '@larpcons/react':
         specifier: workspace:*
         version: link:../../packages/icons
       geist:
@@ -71,7 +71,7 @@ importers:
         specifier: '>=18'
         version: 19.3.1
     devDependencies:
-      '@shipcons/geometry':
+      '@larpcons/geometry':
         specifier: workspace:*
         version: link:../geometry
       '@types/react':
