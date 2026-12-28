@@ -11,6 +11,8 @@ const is = (name, ok, got = "") => {
   if (!ok) failed++
   console.log(`${ok ? " ok  " : "FAIL "} ${name}${ok || got === "" ? "" : `: ${JSON.stringify(got)}`}`)
 }
+/** A page answers the keyboard once React has taken over its buttons. */
+const live = (page) => page.waitForFunction(() => { const el = document.querySelector("main button") ?? document.querySelector("header button"); return el && Object.keys(el).some((k) => k.startsWith("__reactProps")) })
 async function part(name, options, run) {
   if (wanted && wanted !== name) return
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], acceptDownloads: true, ...options })
@@ -19,7 +21,7 @@ async function part(name, options, run) {
   const problems = []
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/Reduced Motion/.test(m.text()) && problems.push(m.text().slice(0, 300)))
   page.on("pageerror", (e) => problems.push(String(e).slice(0, 300)))
-  const open = async (path) => { await page.goto(base + path, { waitUntil: "load", timeout: 30000 }); await page.waitForTimeout(500) }
+  const open = async (path) => { await page.goto(base + path, { waitUntil: "load", timeout: 30000 }); await live(page); await page.waitForTimeout(300) }
   try { await run(page, open) } catch (e) { is(`${name} finished`, false, String(e).split("\n").slice(0, 3).join(" ")) }
   is(`${name}: no console errors`, problems.length === 0, problems)
   await context.close()
@@ -46,8 +48,9 @@ await part("home", {}, async (page, open) => {
   is("roundness survives a reload", (await rond(page)) === 100, await rond(page))
   const cell = page.locator("section[aria-labelledby=wall] li").nth(30)
   await cell.scrollIntoViewIfNeeded(); await page.mouse.move(0, 0); await cell.hover()
-  await page.waitForTimeout(160)
-  is("pointing at a wall icon sends a wave", (await moving(page, "section[aria-labelledby=wall] ul")) > 1)
+  let most = 0
+  for (let i = 0; i < 20; i++) { most = Math.max(most, await moving(page, "section[aria-labelledby=wall] ul")); await page.waitForTimeout(20) }
+  is("pointing at a wall icon sends a wave", most > 1, most)
   await page.getByPlaceholder(/Try/).fill("trash"); await page.waitForTimeout(300)
   is("wall search narrows the set", (await page.locator("section[aria-labelledby=wall] li").count()) < 6)
   await page.getByPlaceholder(/Try/).fill("zzzz"); await page.waitForTimeout(200)
@@ -64,10 +67,39 @@ await part("theme", { colorScheme: "dark" }, async (page, open) => {
   await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(300)
   is("theme survives a reload", (await theme(page)) === "rgb(250, 250, 250)", await theme(page))
   await button.click(); is("second click gives dark", (await theme(page)) === dark)
+  await page.waitForTimeout(900)
+  await button.click(); await page.waitForTimeout(150)
+  await button.click(); await page.waitForTimeout(1000)
+  is("two fast presses leave nothing behind", (await page.evaluate(() => document.documentElement.dataset.shift ?? "")) === "")
   await page.locator("summary").first().click()
   is("questions open", await page.locator("details").first().evaluate((d) => d.open))
   await page.keyboard.press("Home"); await page.reload(); await page.keyboard.press("Tab")
   is("first Tab reaches the skip link", (await page.evaluate(() => document.activeElement?.textContent)) === "Skip to content")
+})
+
+await part("reveal", { colorScheme: "light" }, async (page, open) => {
+  await open("/changelog")
+  const cut = () => page.evaluate(() => { const a = document.getAnimations().find((x) => x.effect?.pseudoElement === "::view-transition-new(root)" && x.playState === "running"); return a ? getComputedStyle(document.documentElement, "::view-transition-new(root)").clipPath : "" })
+  await page.getByRole("button", { name: /Change theme/ }).click()
+  let edge = ""
+  for (let i = 0; i < 25 && !edge; i++) { edge = await cut(); await page.waitForTimeout(20) }
+  is("dark theme opens from the button", edge.startsWith("inset("), edge)
+  await page.waitForTimeout(900)
+  is("page ends dark", (await theme(page)) === "rgb(11, 11, 11)", await theme(page))
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.getByRole("button", { name: /Change theme/ }).click(); await page.waitForTimeout(80)
+  is("no reveal with less motion", (await cut()) === "" && (await theme(page)) === "rgb(250, 250, 250)")
+  for (const path of ["/", "/icons", "/type", "/motion", "/skills", "/docs", "/license"]) {
+    await open(path)
+    const off = await page.evaluate(() => {
+      const middle = document.body.getBoundingClientRect().width / 2 // the page without its scrollbar
+      return [...document.querySelectorAll("main .display-1, main .display-2, main .display-1 + p, header nav")].filter((el) => el.offsetParent).map((el) => {
+        const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect()
+        return [el.textContent.slice(0, 24), Math.round(b.left + b.width / 2 - middle)]
+      }).filter(([, d]) => Math.abs(d) > 3)
+    })
+    is(`${path} is centred`, off.length === 0, off)
+  }
 })
 
 await part("icons", {}, async (page, open) => {
@@ -83,14 +115,16 @@ await part("icons", {}, async (page, open) => {
   is("Escape clears search", (await grid.count()) === 125, await grid.count())
   await page.getByRole("radio", { name: "Line" }).first().click(); await page.waitForTimeout(400)
   await page.getByRole("button", { name: "rocket", exact: true }).click(); await page.waitForTimeout(200)
-  const side = page.getByRole("complementary", { name: "Selected icon" })
-  is("picking an icon shows it", (await side.locator("h2").innerText()).toLowerCase() === "rocket")
+  const side = page.getByRole("dialog")
+  await page.waitForTimeout(500)
+  is("picking an icon shows it", (await side.getByRole("heading").first().innerText()).toLowerCase() === "rocket")
   await side.getByRole("button", { name: "Copy SVG" }).click(); await page.waitForTimeout(150)
   const svg = await clip(page)
   is("copies a valid SVG", svg.startsWith("<svg") && svg.includes("currentColor") && !svg.includes("opacity"), svg.slice(0, 120))
   is("copy button confirms", /Copied/.test(await side.innerText()))
   await side.getByRole("button", { name: "React" }).click(); await page.waitForTimeout(100)
   is("copies React", (await clip(page)).includes("RocketIcon") && (await clip(page)).includes('variant="line"'), await clip(page))
+  await page.keyboard.press("Escape"); await page.waitForTimeout(600)
   const cell = page.getByRole("button", { name: "bell", exact: true })
   await cell.hover(); await page.waitForTimeout(120)
   is("hover plays the icon", (await moving(page, "main ul")) > 0)

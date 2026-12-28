@@ -32,19 +32,17 @@ export function Anatomy() {
 
   return (
     <section aria-labelledby="anatomy" className="border-b">
-      <div className="wrap grid items-center gap-12 py-[clamp(56px,7vw,112px)] lg:grid-cols-2 lg:gap-20">
-        <div>
-          <h2 id="anatomy" className="display display-2">Four rules hold the set together</h2>
-          <dl className="mt-10 border-t">
+      <div className="wrap grid items-center gap-12 py-[clamp(56px,7vw,112px)] lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-10 mid:justify-items-center mid:text-center mid:lg:grid-cols-1 mid:lg:grid-rows-none">
+          <h2 id="anatomy" className="display display-2 self-end mid:max-w-[14ch]">Four rules hold the set together</h2>
+          <dl className="self-start border-t mid:order-last mid:grid mid:w-full mid:border-t-0 mid:sm:grid-cols-2 mid:lg:grid-cols-4">
             {RULES.map(([value, unit, note]) => (
-              <div key={unit} className="grid grid-cols-[clamp(84px,9vw,140px)_1fr] items-baseline gap-4 border-b py-4">
-                <dt className="display text-[clamp(34px,3.6vw,54px)]">{value}</dt>
-                <dd><strong className="font-semibold">{unit}</strong><span className="mt-0.5 block max-w-[46ch] text-muted-foreground">{note}</span></dd>
+              <div key={unit} className="grid grid-cols-[clamp(84px,9vw,140px)_1fr] items-baseline gap-4 border-b py-4 mid:block mid:border-t mid:border-b-0 mid:px-5 mid:py-7">
+                <dt className="display text-[clamp(34px,3.6vw,54px)] mid:pb-3">{value}</dt>
+                <dd><strong className="font-semibold">{unit}</strong><span className="mt-0.5 block max-w-[46ch] text-muted-foreground mid:mx-auto mid:max-w-[30ch]">{note}</span></dd>
               </div>
             ))}
           </dl>
-        </div>
-        <div ref={ref} aria-hidden className="grid aspect-square place-items-center overflow-visible [perspective:1800px]">
+        <div ref={ref} aria-hidden className="grid aspect-square place-items-center overflow-visible [perspective:1800px] lg:col-start-2 lg:row-span-2 lg:row-start-1 mid:col-start-1 mid:row-auto mid:row-start-auto mid:-mt-8 mid:-mb-4 mid:w-full mid:max-w-[620px]">
           <motion.div style={{ rotateX, rotateZ, scale, y }} className="relative aspect-square w-[82%] [transform-style:preserve-3d]">
             <Layer index={0} open={open}>
               <svg viewBox="0 0 24 24" className="size-full overflow-visible text-foreground">

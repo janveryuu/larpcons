@@ -8,7 +8,7 @@ const problems = []
 page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text().slice(0, 400)))
 page.on("pageerror", (e) => problems.push(String(e).slice(0, 400)))
 page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`))
-if (round) await page.addInitScript((r) => localStorage.setItem("look", JSON.stringify({ round: +r })), round)
+await page.addInitScript(([r, align]) => localStorage.setItem("look", JSON.stringify({ ...(r ? { round: +r } : {}), align })), [round, process.env.ALIGN ?? "center"])
 await page.goto(base + path, { waitUntil: "load" })
 await page.waitForTimeout(1200)
 const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

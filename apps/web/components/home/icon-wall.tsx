@@ -38,9 +38,9 @@ export function IconWall() {
 
   return (
     <section aria-labelledby="wall" className="border-b">
-      <div className="wrap grid gap-6 pt-[clamp(56px,7vw,112px)] pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="wrap grid gap-6 pt-[clamp(56px,7vw,112px)] pb-8 lg:grid-cols-[1fr_auto] lg:items-end mid:justify-items-center mid:text-center mid:lg:grid-cols-1">
         <h2 id="wall" className="display display-2">{ICONS.length} icons,<br />three ways each</h2>
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row mid:max-sm:w-full">
           <label className="relative block sm:w-[280px]">
             <span className="sr-only">Search icons</span>
             <Icon name="search" className="pointer-events-none absolute top-3 left-3.5 text-muted-foreground" live={false} />
@@ -72,7 +72,7 @@ export function IconWall() {
         </div>
       </div>
       <div className="overflow-hidden border-t">
-        <ul ref={grid} className="-mr-px -mb-px grid grid-cols-[repeat(auto-fill,minmax(clamp(72px,7.6vw,112px),1fr))]">
+        <ul ref={grid} data-few={query ? "" : undefined} className={query ? "grid grid-cols-[repeat(auto-fit,minmax(72px,112px))] mid:justify-center" : "-mr-px -mb-px grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-12 2xl:grid-cols-16"}>
           {found.map((icon, i) => (
             <li key={icon.name} className={!query && i >= 50 ? "max-sm:hidden" : undefined}>
               <Link
@@ -81,12 +81,20 @@ export function IconWall() {
                 aria-label={icon.name.replace(/-/g, " ")}
                 onPointerEnter={(e) => e.pointerType === "mouse" && wave(i, 1.5)}
                 onFocus={() => wave(i, 0)}
-                className="grid aspect-square place-items-center border-r border-b transition-colors duration-150 hover:bg-foreground hover:text-background focus-visible:outline-offset-[-3px]"
+                className="grid aspect-square place-items-center border-r border-b transition-colors duration-150 in-data-few:-mr-px in-data-few:border-l hover:bg-foreground hover:text-background focus-visible:outline-offset-[-3px]"
               >
                 <Glyph paths={pack[icon.name]!} variant={drawn} size="34%" />
               </Link>
             </li>
           ))}
+          {query ? null : (
+            <li className="hidden sm:col-span-3 sm:block lg:col-span-7 2xl:col-span-3">
+              <Link href="/icons" className="group flex size-full items-center justify-center gap-3 border-r border-b px-4 text-[17px] font-medium transition-colors duration-150 hover:bg-foreground hover:text-background focus-visible:outline-offset-[-3px]">
+                Search and copy
+                <span className="transition-[translate] duration-300 ease-out group-hover:translate-x-1"><Icon name="arrow-right" live={false} /></span>
+              </Link>
+            </li>
+          )}
         </ul>
         {query ? null : (
           <div className="wrap border-t py-5 sm:hidden">

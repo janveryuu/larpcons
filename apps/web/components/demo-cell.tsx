@@ -7,7 +7,7 @@ export function DemoCell({ item, className = "" }: { item: ComponentInfo; classN
   return (
     <li className={`flex min-h-[360px] flex-col border-r border-b ${className}`}>
       <div className="grid flex-1 place-items-center p-6 [&>*]:max-w-full"><Demo slug={item.slug} /></div>
-      <Link href={`/motion/${item.slug}`} className="group block px-6 py-4 transition-colors hover:bg-foreground hover:text-background">
+      <Link href={`/motion/${item.slug}`} className="group block px-6 py-4 mid:text-center transition-colors hover:bg-foreground hover:text-background">
         <span className="block font-semibold">{item.name}</span>
         <span className="block text-[15px] text-muted-foreground transition-colors group-hover:text-background/70">{item.summary}</span>
       </Link>

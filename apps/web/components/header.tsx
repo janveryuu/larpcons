@@ -6,10 +6,9 @@ import { useState } from "react"
 import { Dialog } from "@base-ui/react/dialog"
 import { Icon } from "@/components/glyph"
 import { RoundSlider } from "@/components/round-slider"
-import { setLook, useLook, type Theme } from "@/lib/look"
+import { nextTheme, switchTheme, useLook } from "@/lib/look"
 import { NAV, SITE } from "@/lib/site"
 
-const NEXT: Record<Theme, Theme> = { system: "light", light: "dark", dark: "system" }
 const THEME = {
   system: { icon: "monitor", label: "Theme follows your system" },
   light: { icon: "sun", label: "Light theme" },
@@ -21,12 +20,13 @@ function ThemeButton() {
   return (
     <button
       type="button"
+      data-theme-button
       aria-label={`${THEME[theme].label}. Change theme`}
       title={THEME[theme].label}
-      onClick={() => setLook({ theme: NEXT[theme] })}
+      onClick={(e) => switchTheme(nextTheme(theme), e.currentTarget)}
       className="-mr-1 grid size-11 place-items-center rounded-control text-muted-foreground transition-[background-color,color,scale] duration-150 hover:bg-accent hover:text-foreground active:scale-[0.94]"
     >
-      <Icon name={THEME[theme].icon} />
+      <span key={theme} className="theme-mark block"><Icon name={THEME[theme].icon} /></span>
     </button>
   )
 }
@@ -38,11 +38,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/88 backdrop-blur-md">
-      <div className="wrap flex h-16 items-center gap-2">
-        <Link href="/" className="display mr-auto flex h-11 items-center text-[23px] tracking-[-0.03em] md:mr-6">
+      <div className="wrap flex h-16 items-center gap-2 mid:md:grid mid:md:grid-cols-[1fr_auto_1fr] mid:md:gap-0">
+        <Link href="/" className="display mr-auto flex h-11 items-center justify-self-start text-[23px] tracking-[-0.03em] md:mr-6 mid:md:mr-0">
           {SITE.name.toLowerCase()}
         </Link>
-        <nav aria-label="Main" className="mr-auto hidden md:block">
+        <nav aria-label="Main" className="mr-auto hidden md:block mid:mr-0">
           <ul className="flex">
             {NAV.map((item) => (
               <li key={item.href}>
@@ -57,7 +57,8 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <div className="hidden items-center gap-3 pr-2 sm:flex">
+        <div className="flex items-center gap-2 justify-self-end">
+        <div className="hidden items-center gap-3 pr-2 sm:flex mid:md:max-lg:hidden">
           <span aria-hidden className="size-3 border-[1.5px] border-current text-muted-foreground" />
           <RoundSlider className="!w-28" thumb={14} label="Site roundness" />
           <span aria-hidden className="size-3 rounded-full border-[1.5px] border-current text-muted-foreground" />
@@ -90,6 +91,7 @@ export function Header() {
             </Dialog.Popup>
           </Dialog.Portal>
         </Dialog.Root>
+        </div>
       </div>
     </header>
   )

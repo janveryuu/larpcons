@@ -64,16 +64,16 @@ export function Hero() {
       className="border-b"
       style={{ "--rond": at, "--radius": "calc(var(--rond) * 0.2px)", fontVariationSettings: '"ROND" var(--rond)' } as CSSProperties}
     >
-      <div className="wrap pt-[clamp(36px,5vw,76px)]">
-        <h1 className="display display-1 -ml-[0.035em]">
+      <div className="wrap pt-[clamp(36px,5vw,76px)] mid:text-center">
+        <h1 className="display display-1 -ml-[0.035em] mid:ml-0">
           <span className="rise block">Icons, type and motion</span>
           <span className="rise block" style={{ "--i": 1 } as CSSProperties}>that share one shape</span>
         </h1>
-        <div className="rise grid gap-6 pt-[clamp(24px,3vw,44px)] pb-[clamp(28px,3.4vw,52px)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end" style={{ "--i": 2 } as CSSProperties}>
+        <div className="rise grid gap-6 pt-[clamp(24px,3vw,44px)] pb-[clamp(28px,3.4vw,52px)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end mid:justify-items-center mid:lg:grid-cols-1" style={{ "--i": 2 } as CSSProperties}>
           <p className="lead max-w-[52ch]">
             125 animated icons, two typefaces, 12 motion components and three agent skills. Free and open source. Move the slider and everything changes together, this page included.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row mid:max-sm:w-full">
             <ButtonLink href="/icons">Browse icons</ButtonLink>
             <Command text={`npm install ${SITE.package}`} className="sm:w-[300px]" />
           </div>
