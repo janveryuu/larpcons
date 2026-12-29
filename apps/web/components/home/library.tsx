@@ -11,9 +11,9 @@ import { useStill } from "@/lib/use-still"
 
 // Column by column. Heights differ so the rows never line up like a table.
 const COLUMNS = [
-  [["zipper", 460], ["patch-cable", 380], ["rolodex", 440], ["combo-lock", 400]],
-  [["cassette", 390], ["peel-note", 470], ["punch-card", 400], ["matchbox", 420]],
-  [["wind-timer", 430], ["hourglass", 450], ["slinky-pager", 390], ["envelope", 440]],
+  [["zipper", 440], ["patch-cable", 400], ["combo-lock", 470], ["folding-map", 480]],
+  [["cassette", 420], ["peel-note", 400], ["punch-card", 440], ["party-popper", 540]],
+  [["wind-timer", 480], ["storage-tank", 480], ["dock", 380], ["envelope", 480]],
 ] as const
 
 const ease = (t: number): number => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2.2
@@ -41,7 +41,7 @@ function Tile({ slug, height, side, row }: { slug: string; height: number; side:
   return (
     <li ref={place} className={row > 1 ? "max-md:hidden" : undefined}>
       <motion.div data-theme={dark ? "dark" : "light"} style={{ ...colors, transform }} className="flex flex-col overflow-clip rounded-[calc(var(--rond)*0.44px)] shadow-[0_24px_50px_-24px_#0008,0_0_0_1px_#00000014]">
-        <div className="grid flex-1 place-items-center pt-8 pb-4 max-[355px]:[zoom:0.86] sm:px-3 [&>*]:max-w-full">{near ? <Demo slug={slug} /> : null}</div>
+        <div className="grid flex-1 place-items-center pt-8 pb-4 max-[400px]:[zoom:0.94] max-[375px]:[zoom:0.86] max-[340px]:[zoom:0.76] sm:px-3 [&>*]:max-w-full">{near ? <Demo slug={slug} /> : null}</div>
         <Link href={`/motion/${slug}`} className="group flex min-h-14 items-center justify-between px-5 text-[17px] font-semibold focus-visible:outline-offset-[-4px]">
           {item.name}
           <span className="transition-[translate] duration-300 ease-out group-hover:translate-x-1"><Icon name="arrow-right" live={false} /></span>

@@ -70,4 +70,4 @@ Keep changes of colour and opacity. Remove travel, scaling, blur and parallax. P
 
 Tell the person, in a few lines: what moves, why, the duration and curve, and what happens with reduced motion. If you decided against an animation, say which and why.
 
-Larpcons has ready components for the common cases (`hold-button`, `morph-tabs`, `sheet`, `toast-stack` and others). Install one instead of rebuilding it when it fits.
+Larpcons has ready components for the common cases (`combo-lock`, `morph-tabs`, `sheet`, `toast-stack` and others). Install one instead of rebuilding it when it fits.

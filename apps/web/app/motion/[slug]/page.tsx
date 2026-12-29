@@ -48,7 +48,7 @@ async function Content({ slug: wanted }: { slug: Promise<string> }) {
     <>
       <h1 className="display display-2 mt-2 text-center">{item.name}</h1>
       <p className="lead mt-4 max-w-[52ch] mx-auto text-center">{item.summary}</p>
-      <div style={tint(item.group)} className="mt-10 grid min-h-[520px] place-items-center overflow-clip rounded-[calc(var(--rond)*0.48px)] bg-(--cell) px-2 py-6 sm:px-6 max-[375px]:[zoom:0.86] [&>*]:max-w-full"><Demo slug={slug} /></div>
+      <div style={tint(item.group)} className="mt-10 grid min-h-[520px] place-items-center overflow-clip rounded-[calc(var(--rond)*0.48px)] bg-(--cell) px-2 py-6 sm:px-6 max-[400px]:[zoom:0.94] max-[375px]:[zoom:0.86] max-[340px]:[zoom:0.76] [&>*]:max-w-full"><Demo slug={slug} /></div>
 
       <div className="mx-auto grid gap-14 max-w-[760px] pt-20">
         <div className="grid content-start gap-12">

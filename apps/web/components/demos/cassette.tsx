@@ -1,5 +1,7 @@
 "use client"
 
+import { useRef, useState } from "react"
+import { useAutoplay } from "@/lib/autoplay"
 import { Cassette } from "@/registry/motion/cassette"
 
 const RATE = 22050
@@ -27,6 +29,11 @@ function tune(): string {
   return URL.createObjectURL(new Blob([data.buffer], { type: "audio/wav" }))
 }
 
+const PLACES = [0.34, 0.72, 0.5, 1, 0]
+
 export default function Demo() {
-  return <Cassette src={tune} title="Slow morning" note="Side A" />
+  const [glance, setGlance] = useState<number>()
+  const turn = useRef(0)
+  useAutoplay(() => setGlance(PLACES[turn.current++ % PLACES.length]!), 2100, 600)
+  return <Cassette src={tune} title="Slow morning" note="Side A" glance={glance} />
 }

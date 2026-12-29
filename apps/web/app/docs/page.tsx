@@ -62,7 +62,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>Each one is a single file. The command copies it to <C>components/motion</C> and installs what it needs. They use the colour names of shadcn/ui, such as <C>bg-primary</C> and <C>text-muted-foreground</C>, and the <C>--radius</C> variable.</p>
-        <Code title="Terminal" code={`npx shadcn@latest add ${SITE.url}/r/hold-button.json`} />
+        <Code title="Terminal" code={`npx shadcn@latest add ${SITE.url}/r/billfold.json`} />
         <p>See <A href="/motion">all {COMPONENTS.length}</A>.</p>
       </>
     ),

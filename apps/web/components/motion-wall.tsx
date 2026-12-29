@@ -34,7 +34,7 @@ export function MotionWall() {
         <label className="flex h-11 items-center gap-2.5 rounded-control border border-input bg-card px-3.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring md:w-[300px]">
           <Icon name="search" live={false} />
           <span className="sr-only">Search components</span>
-          <input type="search" value={params.get("q") ?? ""} onChange={(e) => setParams({ q: e.target.value || undefined })} placeholder="Try “card” or “wait”" autoComplete="off" className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted-foreground" />
+          <input type="search" value={params.get("q") ?? ""} onChange={(e) => setParams({ q: e.target.value || undefined })} placeholder="Try “wallet” or “delete”" autoComplete="off" className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted-foreground" />
         </label>
         <div role="group" aria-label="Collection" className="-mx-1 flex overflow-x-auto px-1 max-md:justify-between">
           {(["All", ...COLLECTIONS.map((c) => c.name)] as const).map((name) => (

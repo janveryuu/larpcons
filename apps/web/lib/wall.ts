@@ -1,22 +1,19 @@
-/** Order and height of every cell on the library page. The height fits the object, so no two rows line up. */
+/** Order and height of every cell on the library page. The height fits the object, so no two rows line up. Heights go in steps of 4. */
 export const WALL: [slug: string, height: number][] = [
-  ["send-money", 540], ["daylight-clock", 560], ["storage-tank", 460],
-  ["foil-cards", 400], ["billfold", 540], ["window-weather", 560],
-  ["ferro-button", 340], ["cookie-jar", 580], ["tear-ticket", 340],
-  ["swatch-fan", 520], ["window-seat", 620], ["thumbwheel", 400],
-  ["patch-cable", 420], ["shredder", 500], ["cassette", 420],
-  ["rolodex", 480], ["wind-timer", 460], ["zipper", 380],
-  ["matchbox", 440], ["peel-note", 380], ["hourglass", 460],
-  ["envelope", 520], ["combo-lock", 460], ["slinky-pager", 340],
-  ["toast-stack", 260], ["door-sign", 420], ["punch-card", 420],
-  ["slab-stack", 600], ["blinds", 400], ["pull-cord", 480],
-  ["hold-button", 280], ["abacus", 460], ["loupe", 380],
-  ["rubber-stamp", 480], ["dock", 280], ["typewriter", 420],
-  ["day-pad", 480], ["domino-steps", 380], ["metronome", 460],
-  ["number-roll", 320], ["pop-up-card", 440], ["morph-tabs", 280],
-  ["balance-scale", 440], ["expanding-cards", 440], ["detent-range", 280],
-  ["slide-reel", 460], ["sheet", 260], ["line-reveal", 360],
-  ["copy-button", 260], ["command-menu", 280], ["skeleton-swap", 320],
+  ["billfold", 540], ["send-money", 540], ["cassette", 440],
+  ["zipper", 400], ["folding-map", 460], ["party-popper", 540],
+  ["dock", 340], ["prism-sign", 420], ["combo-lock", 460],
+  ["daylight-clock", 560], ["foil-cards", 400], ["air-tube", 500],
+  ["wind-timer", 500], ["photo-month", 500], ["shredder", 460],
+  ["storage-tank", 460], ["peel-note", 340], ["envelope", 460],
+  ["command-menu", 540], ["patch-cable", 400], ["price-tag", 540],
+  ["star-sticker", 400], ["window-weather", 560], ["morph-tabs", 340],
+  ["fountain-pen", 400], ["toast-stack", 452], ["folding-form", 540],
+  ["punch-card", 420], ["ferro-button", 340], ["window-seat", 620],
+  ["icon-morph", 440], ["bellows", 480], ["cookie-jar", 580],
+  ["tear-ticket", 340], ["thumbwheel", 400], ["swatch-fan", 520],
+  ["slab-stack", 600], ["number-roll", 320], ["sheet", 260],
+  ["copy-button", 260], ["skeleton-swap", 320],
 ]
 
 export type Spot = { col: number; top: number; height: number }

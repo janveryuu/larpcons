@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react"
 
 const W = 320
@@ -13,16 +13,19 @@ type PatchCableProps = {
   /** Where the cable starts */
   source: ReactNode
   /** Up to three places to connect */
-  sockets: { id: string; label: string; icon?: ReactNode }[]
+  sockets: { id: string; label: string; icon?: ReactNode; /** Background of the icon. Any CSS background */ color?: string }[]
   value: string | null
   onValueChange: (value: string | null) => void
   /** Names the group for screen readers */
   label: string
+  /** Colour of the cable */
+  color?: string
   className?: string
 }
 
 /** Connect two things with a cable. Drag the plug, or press a socket. */
-export function PatchCable({ source, sockets, value, onValueChange, label, className = "" }: PatchCableProps) {
+export function PatchCable({ source, sockets, value, onValueChange, label, color = "#f2602a", className = "" }: PatchCableProps) {
+  const id = useId()
   const still = useReducedMotion()
   const gap = H / sockets.length
   const hole = (id: string): { x: number; y: number } => ({ x: 218, y: gap * (sockets.findIndex((s) => s.id === id) + 0.5) })
@@ -74,7 +77,10 @@ export function PatchCable({ source, sockets, value, onValueChange, label, class
 
   return (
     <div role="group" aria-label={label} style={{ width: W, height: H }} className={`relative select-none ${className}`}>
-      <div style={{ top: OUT.y - 42 }} className="absolute left-0 grid h-[84px] w-[82px] place-items-center rounded-lg bg-primary text-center text-[15px] leading-5 font-semibold text-primary-foreground">{source}</div>
+      <div style={{ top: OUT.y - 46 }} className="absolute left-0 grid h-[92px] w-[82px] place-items-center rounded-[calc(var(--radius)*1.200)] text-center text-[16px] leading-5 font-semibold bg-[linear-gradient(170deg,#555a65,#33363d_30%,#212328)] text-white shadow-[inset_0_1px_0_#ffffff75,inset_0_-1px_1px_#0009,0_9px_14px_-6px_#000b]">
+        {source}
+        {["top-[5px] left-[5px]", "top-[5px] right-[5px]", "bottom-[5px] left-[5px]", "right-[5px] bottom-[5px]"].map((spot) => <span key={spot} aria-hidden className={`absolute size-[5px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#6d737e)] shadow-[0_1px_1px_#000a] ${spot}`} />)}
+      </div>
       {sockets.map((socket, i) => {
         const on = socket.id === value
         return (
@@ -83,21 +89,26 @@ export function PatchCable({ source, sockets, value, onValueChange, label, class
             type="button"
             aria-pressed={on}
             onClick={() => onValueChange(on ? null : socket.id)}
-            style={{ top: gap * i + gap / 2 - 33 }}
-            className={`absolute right-0 flex h-[66px] w-[104px] flex-col items-center justify-center gap-1 rounded-lg border bg-card pl-3 text-[13px] leading-4 font-medium transition-[border-color,background-color,scale] duration-150 active:scale-[0.97] ${near === socket.id ? "border-foreground bg-accent" : on ? "border-foreground" : "border-border"}`}
+            style={{ top: gap * i + gap / 2 - 36 }}
+            className={`absolute right-0 flex h-[72px] w-[104px] flex-col items-center justify-center gap-1.5 rounded-[calc(var(--radius)*1.200)] pl-2 text-[14px] leading-4 font-medium transition-[filter,translate] duration-150 active:translate-y-px active:brightness-90 bg-[linear-gradient(170deg,#555a65,#33363d_30%,#212328)] text-white shadow-[inset_0_1px_0_#ffffff75,inset_0_-1px_1px_#0009,0_9px_14px_-6px_#000b] ${near === socket.id ? "brightness-130" : "hover:brightness-110"}`}
           >
-            {socket.icon}
+            {socket.icon ? <span style={{ background: socket.color ?? "linear-gradient(180deg,#8b919d,#4a4e57)" }} className="grid size-[34px] place-items-center rounded-[27%] shadow-[inset_0_1px_0.5px_#ffffffa8,inset_0_-1px_1px_#0004,0_2px_4px_#0008]">{socket.icon}</span> : null}
             {socket.label}
-            <span aria-hidden className="absolute top-1/2 -left-[5px] h-[30px] w-2.5 -translate-y-1/2 rounded-[3px] bg-foreground" />
-            <span aria-hidden className={`absolute top-2 right-2 size-[7px] rounded-full transition-colors duration-200 ${on ? "bg-foreground delay-300" : "border border-input"}`} />
-            {on && changed && !still ? <motion.span key="pulse" aria-hidden initial={{ scale: 1, opacity: 0.7 }} animate={{ scale: 4.5, opacity: 0 }} transition={{ duration: 0.7, delay: 0.34, ease: "easeOut" }} className="absolute top-2 right-2 size-[7px] rounded-full border border-foreground" /> : null}
+            {/* The socket, seen from the side: a threaded steel collar */}
+            <span aria-hidden className="absolute top-1/2 -left-[9px] h-[34px] w-[9px] -translate-y-1/2 rounded-l-[3px] bg-[linear-gradient(180deg,#50555f,#fff_24%,#a7adb8_50%,#eceef2_68%,#454a53)] shadow-[-2px_3px_4px_#0007]"><span className="absolute inset-0 rounded-[inherit] bg-[repeating-linear-gradient(90deg,#0000_0_2px,#0005_2px_3px)]" /></span>
+            <span aria-hidden className={`absolute top-2.5 right-2.5 size-2 rounded-full transition-[background-color,box-shadow] duration-200 ${on ? "bg-[#58f08d] shadow-[0_0_8px_2px_#58f08daa,inset_0_1px_1px_#fff] delay-300" : "bg-[#0c0d0f] shadow-[inset_0_1px_2px_#000,0_1px_0_#ffffff3d]"}`} />
+            {on && changed && !still ? <motion.span key="pulse" aria-hidden initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 4.5, opacity: 0 }} transition={{ duration: 0.7, delay: 0.34, ease: "easeOut" }} className="absolute top-2.5 right-2.5 size-2 rounded-full border border-[#58f08d]" /> : null}
           </button>
         )
       })}
       <svg viewBox={`0 0 ${W} ${H}`} className="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden>
-        <motion.path d={cable} className="fill-none stroke-background" strokeWidth="9" />
-        <motion.path d={cable} className="fill-none stroke-foreground" strokeWidth="5" strokeLinecap="round" />
-        <rect x={OUT.x - 6} y={OUT.y - 8} width="13" height="16" rx="3" className="fill-foreground" />
+        <defs>
+          <linearGradient id={`${id}metal`} x2="0" y2="1"><stop stopColor="#565b65" /><stop offset=".26" stopColor="#fff" /><stop offset=".55" stopColor="#a3a9b4" /><stop offset=".74" stopColor="#eceef2" /><stop offset="1" stopColor="#454a53" /></linearGradient>
+          <filter id={`${id}soft`} x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="4" /></filter>
+        </defs>
+        <motion.path d={cable} transform="translate(3 11)" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="8" filter={`url(#${id}soft)`} />
+        <g fill="none" strokeLinecap="round"><motion.path d={cable} stroke={`color-mix(in srgb, ${color} 45%, #1a0500)`} strokeWidth="10" /><motion.path d={cable} stroke={color} strokeWidth="7.500" /><motion.path d={cable} transform="translate(-.5 -1.800)" stroke="#fff" strokeOpacity=".5" strokeWidth="1.800" /></g>
+        <rect x={OUT.x - 5} y={OUT.y - 13} width="8" height="26" rx="2" fill={`url(#${id}metal)`} /><rect x={OUT.x + 2} y={OUT.y - 9} width="15" height="18" rx="4" fill={`color-mix(in srgb, ${color} 78%, #1a0500)`} /><rect x={OUT.x + 3} y={OUT.y - 7} width="13" height="3" rx="1.500" fill="#fff" opacity=".4" />
       </svg>
       {/* The sockets do the same job from the keyboard, so the plug stays out of the tab order. */}
       <motion.div
@@ -118,9 +129,11 @@ export function PatchCable({ source, sockets, value, onValueChange, label, class
         onPanEnd={drop}
         className="absolute -top-[22px] -left-[60px] z-1 h-11 w-[72px] cursor-grab touch-none active:cursor-grabbing"
       >
-        <span className="absolute top-[11px] left-4 h-[22px] w-[34px] rounded-[calc(var(--radius)*0.5)] bg-foreground" />
-        <span className="absolute top-[15px] left-[22px] h-3.5 w-[2px] bg-background/40 shadow-[5px_0_0_color-mix(in_srgb,var(--background)_40%,transparent),10px_0_0_color-mix(in_srgb,var(--background)_40%,transparent)]" />
-        <span className="absolute top-[18px] left-[50px] h-2 w-3 rounded-r-[2px] bg-muted-foreground" />
+        <svg viewBox="0 0 72 44" className="absolute inset-0 size-full overflow-visible [filter:drop-shadow(0_5px_4px_#0008)]">
+          <rect x="50" y="17.500" width="17" height="9" rx="2.500" fill={`url(#${id}metal)`} /><path d="M56.500 17.500v9M61 17.500v9" stroke="#0a0a0b" strokeWidth="1.300" />
+          <path d="M6 18.500q8-1 12-6.500h30q4 0 4 4v12q0 4-4 4H18q-4-5.500-12-6.500z" fill={color} /><path d="M6 18.500q8-1 12-6.500h30q4 0 4 4v2H6zM6 25.500q8 1 12 6.500h30q4 0 4-4v-2z" fill="#1a0500" fillOpacity=".16" /><path d="M17 15.500h31" stroke="#fff" strokeOpacity=".62" strokeWidth="2.200" strokeLinecap="round" />
+          <path d="M24 13.500v17M28.500 13.500v17M33 13.500v17" stroke="#1a0500" strokeOpacity=".42" strokeWidth="1.700" strokeLinecap="round" /><rect x="47" y="11" width="5" height="22" rx="1.500" fill={`url(#${id}metal)`} />
+        </svg>
       </motion.div>
     </div>
   )

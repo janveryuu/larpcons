@@ -54,6 +54,19 @@ void main(){
 
 type Light = { set: (fill: number) => void; go: () => void; reset: () => void; stop: () => void }
 
+/** While a page loads, the graphics card is busy and opening it here would hold everything up. So it waits a moment, or for the first press. */
+function later(canvas: HTMLCanvasElement, corner: () => number, still: boolean): Light {
+  let light: Light | null | undefined
+  const open = (): Light | null => { clearTimeout(timer); return (light === undefined ? (light = lamp(canvas, corner, still)) : light) }
+  const timer = setTimeout(open, 1600)
+  // A sleeping laptop or a driver update can take the graphics card away. The glow comes back when it does.
+  const lost = (e: Event): void => { e.preventDefault(); light?.stop(); light = null }
+  const back = (): void => { light = undefined; open() }
+  canvas.addEventListener("webglcontextlost", lost)
+  canvas.addEventListener("webglcontextrestored", back)
+  return { set: (v) => { if (v || light) open()?.set(v) }, go: () => open()?.go(), reset: () => light?.reset(), stop: () => { clearTimeout(timer); light?.stop(); canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back) } }
+}
+
 function lamp(canvas: HTMLCanvasElement, corner: () => number, still: boolean): Light | null {
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false })
   if (!gl) return null
@@ -66,13 +79,11 @@ function lamp(canvas: HTMLCanvasElement, corner: () => number, still: boolean): 
   }
   gl.bindAttribLocation(program, 0, "p")
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
-  gl.useProgram(program)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   gl.enableVertexAttribArray(0)
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-  const at = Object.fromEntries(["size", "t", "fill", "burst", "sent", "corner", "dots"].map((n) => [n, gl.getUniformLocation(program, n)]))
+  let at: Record<string, WebGLUniformLocation | null> = {}
   let goal = 0, fill = 0, burst = 0, sent = 0, done = false, frame = 0, last = 0, time = 3
 
   const draw = (now: number): void => {
@@ -98,12 +109,25 @@ function lamp(canvas: HTMLCanvasElement, corner: () => number, still: boolean): 
     const busy = goal > 0 || fill > 0.002 || burst > 0.004 || Math.abs((done ? 1 : 0) - sent) > 0.004
     frame = busy ? requestAnimationFrame(draw) : 0
   }
-  const wake = (): void => { if (!frame) { last = 0; frame = requestAnimationFrame(draw) } }
+  // Compiling takes a moment, and asking for the result too early would freeze the page until it is done.
+  // So it is only asked whether it has finished, and nothing is drawn before that.
+  const quiet = gl.getExtension("KHR_parallel_shader_compile")
+  let ready = false, timer: ReturnType<typeof setTimeout> | undefined
+  const wake = (): void => { if (ready && !frame) { last = 0; frame = requestAnimationFrame(draw) } }
+  const check = (): void => {
+    if (quiet && !gl.isContextLost() && !gl.getProgramParameter(program, quiet.COMPLETION_STATUS_KHR)) { timer = setTimeout(check, 40); return }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return
+    gl.useProgram(program)
+    at = Object.fromEntries(["size", "t", "fill", "burst", "sent", "corner", "dots"].map((n) => [n, gl.getUniformLocation(program, n)]))
+    ready = true
+    wake()
+  }
+  timer = setTimeout(check, 40)
   return {
     set: (v) => { goal = still ? 0 : v; wake() },
     go: () => { goal = 0; done = true; if (!still) burst = 1; else sent = 1; wake() },
     reset: () => { goal = 0; done = false; if (still) sent = 0; wake() },
-    stop: () => { cancelAnimationFrame(frame); frame = 1 },
+    stop: () => { clearTimeout(timer); cancelAnimationFrame(frame); frame = 1 },
   }
 }
 
@@ -154,7 +178,7 @@ export function SendMoney({ to, amount, currency = "USD", details, receipt, onSe
   useEffect(() => { finish.current = () => { change("sent"); onSend?.() } })
 
   useEffect(() => {
-    light.current = lamp(canvas.current!, () => parseFloat(getComputedStyle(card.current!).borderTopLeftRadius) || 0, Boolean(still))
+    light.current = later(canvas.current!, () => parseFloat(getComputedStyle(card.current!).borderTopLeftRadius) || 0, Boolean(still))
     return () => { light.current?.stop(); light.current = null }
   }, [still])
 
