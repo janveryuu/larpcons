@@ -354,7 +354,13 @@ const OBJECTS = {
     await card(/Take out Travel/).press("Enter"); is("a card comes out", await soon(page, () => card(/Turn over Travel/).isVisible())); await page.waitForTimeout(700)
     await card(/Turn over Travel/).press("Enter"); is("turns over", await soon(page, () => card(/Put back Travel/).isVisible())); await page.waitForTimeout(500)
     await card(/Put back Travel/).press("Enter"); is("and goes back", await soon(page, () => card(/Take out Travel/).isVisible())); await page.waitForTimeout(800)
+    const wallet = main.locator("[role=group][aria-label=Wallet]"), rect = (el) => el.evaluate((n) => { const r = n.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right } })
+    const inside = async () => { const cover = await rect(card(/^(Open|Close) wallet/)); return (await wallet.locator("button[aria-hidden=true]").evaluateAll((all) => all.map((n) => { const r = n.getBoundingClientRect(); return [r.top, r.bottom] }))).every(([top, bottom]) => top >= cover.top - 1 && bottom <= cover.bottom + 1) }
+    await card(/Take out Everyday/).press("Enter"); await page.waitForTimeout(1000); await card(/Turn over Everyday/).press("Enter"); await page.waitForTimeout(1300)
+    // The held card must be the thing you see on both halves, or it is cutting through the leather.
+    is("nothing cuts through a turned card", await card(/Put back Everyday/).evaluate((n) => { const r = n.getBoundingClientRect(); return [0.2, 0.8].every((x) => n.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2))) }))
     await card(/^Close/).press("Enter"); is("the wallet closes", await soon(page, () => card(/^Open/).isVisible()))
+    is("with every card inside it", await soon(page, async () => (await wallet.locator("button[aria-hidden=true]").count()) === 3 && (await inside())))
   },
   "cookie-jar": async (page, is, main) => {
     await main.getByRole("button", { name: "Ads", exact: true }).click(); is("a bite is one permission", await main.getByRole("button", { name: "Allow 1" }).isVisible())
