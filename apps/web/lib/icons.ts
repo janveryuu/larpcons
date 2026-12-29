@@ -1,4 +1,4 @@
-import type { IconPath, IconVariant } from "@larpcons/react"
+import { toSvg as draw, type IconPath, type IconVariant } from "@larpcons/react"
 import meta from "@/lib/generated/meta.json"
 
 export type IconMeta = { name: string; component: string; group: string; tags: string[] }
@@ -7,7 +7,8 @@ export type Pack = Record<string, IconPath[]>
 export const ICONS = meta as IconMeta[]
 export const GROUPS = [...new Set(ICONS.map((icon) => icon.group))]
 export const STYLES: { value: IconVariant; label: string }[] = [
-  { value: "duo", label: "Duo" },
+  { value: "solid", label: "Solid" },
+  { value: "glass", label: "Glass" },
   { value: "cut", label: "Cut" },
   { value: "line", label: "Line" },
 ]
@@ -37,7 +38,18 @@ export function findIcons(query: string, group?: string): IconMeta[] {
     .map(([, icon]) => icon)
 }
 
-export function toSvg(paths: IconPath[], variant: IconVariant, size = 24): string {
-  const body = paths.map(([d, back]) => `<path d="${d}"${back && variant === "duo" ? ' opacity=".38"' : ""}/>`).join("")
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">${body}</svg>`
+/** The text colour of a preview, or none to leave the icon in black and white. */
+export const COLORS = [
+  { name: "Text colour", value: "" },
+  { name: "Orange", value: "#ff5a2b" },
+  { name: "Yellow", value: "#f2b400" },
+  { name: "Green", value: "#1dab6e" },
+  { name: "Sky", value: "#1fa9da" },
+  { name: "Blue", value: "#2f62ff" },
+  { name: "Pink", value: "#ff5c9e" },
+] as const
+
+export const toSvg = (icon: string, paths: IconPath[], variant: IconVariant, size = 24, color = ""): string => {
+  const svg = draw(paths, variant, icon, size)
+  return color ? svg.replaceAll("currentColor", color) : svg
 }

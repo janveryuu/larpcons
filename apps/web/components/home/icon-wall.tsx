@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { useDeferredValue, useEffect, useRef, useState, type CSSProperties } from "react"
-import { useInView } from "motion/react"
 import { playIcon } from "@larpcons/react"
 import { buttonClass } from "@/components/button"
 import { Glyph, Icon } from "@/components/glyph"
@@ -10,6 +9,7 @@ import { findIcons, ICONS, STYLES } from "@/lib/icons"
 import { COLLECTIONS } from "@/lib/collections"
 import { setLook, useLook, useStep } from "@/lib/look"
 import { usePack } from "@/lib/use-pack"
+import { useSeen } from "@/lib/use-seen"
 import { useStill } from "@/lib/use-still"
 
 // The two neutral collections would disappear into the page.
@@ -45,7 +45,7 @@ export function IconWall() {
 
   // The first time the wall comes into view, one wave of colour runs across it.
   const still = useStill()
-  const seen = useInView(grid, { once: true, amount: 0.2 })
+  const seen = useSeen(grid, 0.2)
   useEffect(() => {
     const box = grid.current
     if (!seen || still || !box) return
@@ -60,7 +60,7 @@ export function IconWall() {
   return (
     <section aria-labelledby="wall" className="border-b">
       <div className="wrap grid gap-6 pt-[clamp(56px,7vw,112px)] pb-8 lg:items-end justify-items-center text-center">
-        <h2 id="wall" className="display display-2">{ICONS.length} icons,<br />three ways each</h2>
+        <h2 id="wall" className="display display-2">{ICONS.length} icons,<br />four ways each</h2>
         <div className="flex flex-col gap-3 sm:flex-row max-sm:w-full">
           <label className="relative block sm:w-[280px]">
             <span className="sr-only">Search icons</span>

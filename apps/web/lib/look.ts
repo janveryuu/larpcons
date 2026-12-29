@@ -11,7 +11,7 @@ export type Step = "sharp" | "soft" | "round"
 type Look = { round: number; chosen: boolean; theme: Theme; variant: IconVariant }
 
 export const ROUND = 60
-const START: Look = { round: ROUND, chosen: false, theme: "system", variant: "duo" }
+const START: Look = { round: ROUND, chosen: false, theme: "system", variant: "solid" }
 const KEY = "look"
 const listeners = new Set<() => void>()
 let look: Look | undefined
@@ -27,7 +27,7 @@ function read(): Look {
       chosen,
       round: chosen ? Math.min(100, Math.max(0, saved.round!)) : START.round,
       theme: saved.theme === "light" || saved.theme === "dark" ? saved.theme : "system",
-      variant: saved.variant === "cut" || saved.variant === "line" ? saved.variant : "duo",
+      variant: saved.variant === "glass" || saved.variant === "cut" || saved.variant === "line" ? saved.variant : "solid",
     }
   } catch {
     // Storage can be blocked. The defaults still work.

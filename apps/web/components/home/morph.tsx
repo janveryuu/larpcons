@@ -5,7 +5,7 @@ import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type M
 import { Icon, type UiName } from "@/components/glyph"
 import { LiveIcon } from "@/components/live-icon"
 import { collection } from "@/lib/collections"
-import type { drawDuo } from "@/lib/live"
+import type { drawSolid } from "@/lib/live"
 import { StopContext } from "@/lib/look"
 import { useStill } from "@/lib/use-still"
 
@@ -18,7 +18,7 @@ const ACTS = [
 const OPENS = [-1, 0.25, 0.61]
 const clamp = (v: number): number => Math.min(1, Math.max(0, v))
 
-type Draw = typeof drawDuo
+type Draw = typeof drawSolid
 type Drawings = Map<string, ReturnType<Draw>>
 
 function Row({ names, drawings, shift }: { names: UiName[]; drawings: Drawings | null; shift?: MotionValue<string> }) {
@@ -26,7 +26,7 @@ function Row({ names, drawings, shift }: { names: UiName[]; drawings: Drawings |
     <motion.div style={{ x: shift }} className="flex shrink-0 justify-center gap-[clamp(28px,6vw,96px)]">
       {names.map((name) => (
         <span key={name} className="morph-icon shrink-0">
-          {drawings ? <LiveIcon parts={drawings.get(name)!} gap={1.35} /> : <Icon name={name} size="100%" live={false} />}
+          {drawings ? <LiveIcon parts={drawings.get(name)!} /> : <Icon name={name} size="100%" live={false} />}
         </span>
       ))}
     </motion.div>
@@ -63,7 +63,7 @@ export function Morph() {
   useEffect(() => {
     if (!near) return
     let here = true
-    void import("@/lib/live").then((m) => here && setDraw(() => m.drawDuo))
+    void import("@/lib/live").then((m) => here && setDraw(() => m.drawSolid))
     return () => { here = false }
   }, [near])
   useMotionValueEvent(p, "change", (v) => setRound(Math.round(clamp((v - 0.04) / 0.88) * 100)))

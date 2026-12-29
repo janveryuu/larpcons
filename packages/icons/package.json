@@ -1,7 +1,7 @@
 {
   "name": "@larpcons/react",
   "version": "0.1.0",
-  "description": "Premium animated icons for React. Three styles, zero dependencies.",
+  "description": "Premium animated icons for React. Four styles, zero dependencies.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

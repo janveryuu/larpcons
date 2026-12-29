@@ -32,8 +32,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <Code title="app.tsx" code={`<BellIcon size={20} />\n<BellIcon variant="cut" />   // one solid tone\n<BellIcon variant="line" />  // outlines\n<BellIcon className="text-red-600" />`} />
-        <p>Icons take the text colour around them. They stay sharp at 16, 20, 24, 32 and 48 pixels. In Duo the back part is the same colour at 38%, so it works on light and dark without changes.</p>
-        <p>The package ships the soft drawings, roundness 60. Sharp and round are SVG files: <C>{SITE.package}/svg/sharp/duo/bell.svg</C>.</p>
+        <p>Icons take the text colour around them. They stay sharp at 16, 20, 24, 32 and 48 pixels. In Solid all three tones are made from that one colour, so it works on light and dark without changes.</p>
+        <p>The package ships the soft drawings, roundness 60. Sharp and round are SVG files: <C>{SITE.package}/svg/sharp/solid/bell.svg</C>.</p>
       </>
     ),
   },
@@ -71,7 +71,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     id: "fonts", title: "Fonts",
     body: (
       <>
-        <p>Download the files from <A href="/type">the type page</A>. In Next.js, load them like this:</p>
+        <p>Download the files from <A href="/fonts">the fonts page</A>. In Next.js, load them like this:</p>
         <Code title="layout.tsx" code={`import localFont from "next/font/local"\n\nconst display = localFont({\n  src: "./LarpconsDisplay-Variable.woff2",\n  weight: "300 800",\n  variable: "--font-display",\n})`} />
         <p>Set roundness with the ROND axis. Use one value for both fonts and pick the icon set nearest to it: sharp under 30, soft up to 80, round above.</p>
         <Code title="styles.css" code={`html {\n  font-variation-settings: "ROND" 60;\n}`} />

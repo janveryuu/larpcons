@@ -1,6 +1,6 @@
 import type { Geo } from "../../geometry/src/index.ts"
 
-export type Style = "cut" | "duo" | "line"
+export type Style = "solid" | "cut" | "line"
 export type Group =
   | "Interface" | "Arrows" | "Files" | "Communication"
   | "Development" | "Media" | "People" | "Everyday"
@@ -14,33 +14,41 @@ export type Motion = {
   origin?: string
 }
 
+/** 1 catches the light, 2 is the body, 3 is the shade */
+export type Tone = 1 | 2 | 3
+
+/** Parts are listed back to front and overlap like the real thing. */
 export type Part = {
   id: string
-  /** 1 is the front, 2 is the back (38% in Duo) */
-  tone: 1 | 2
+  tone: Tone
   geo: Geo
-  /** Parts that push a gap into this one */
-  gap?: string[]
-  /** A mark that sits on another part: cut out of it in Cut, drawn on it in Duo */
-  on?: string
-  /** Already a stroke, so Line fills it instead of outlining it */
-  ink?: boolean
+  /** Space kept free around this part, taken from everything behind it */
+  clear?: number
+  /** A ring that hides what is behind its opening too */
+  seal?: boolean
+  /** Lies on this part and never leaves its outline */
+  in?: string
+  /** What happens in one colour: a gap around it, a hole in what is behind, painted as is, or left out */
+  cut?: "gap" | "hole" | "keep" | "skip"
+  /** What happens in Line: its edge, all of it, or left out */
+  line?: "edge" | "ink" | "skip"
   /** Different shape for Line */
   lineGeo?: Geo
   only?: Style[]
-  /** Meant to sit directly on its neighbour, so the gap check skips it */
-  touch?: boolean
   move?: Motion
 }
 
 export type IconDef = { name: string; group: Group; tags: string[]; parts: Part[] }
 
 type Extra = Omit<Part, "id" | "tone" | "geo">
-export const front = (id: string, geo: Geo, x: Extra = {}): Part => ({ id, tone: 1, geo, ...x })
-export const back = (id: string, geo: Geo, x: Extra = {}): Part => ({ id, tone: 2, geo, ...x })
-export const mark = (id: string, on: string, geo: Geo, x: Extra = {}): Part => ({
-  id, tone: 1, geo, on, ink: true, ...x,
-})
+const part = (tone: Tone) => (id: string, geo: Geo, x: Extra = {}): Part => ({ id, tone, geo, ...x })
+export const lit = part(1)
+export const body = part(2)
+export const shade = part(3)
+/** A detail drawn on another part. Becomes a hole in it when there is only one colour. */
+export const on = (host: string, id: string, geo: Geo, x: Extra & { tone?: Tone } = {}): Part => ({ id, tone: 1, geo, in: host, cut: "hole", ...x })
+/** One side of a part that takes the light differently. Disappears when there is only one colour. */
+export const facet = (host: string, id: string, tone: Tone, geo: Geo, x: Extra = {}): Part => ({ id, tone, geo, in: host, cut: "skip", line: "skip", ...x })
 
 export const set =
   (group: Group) =>

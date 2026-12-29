@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
-import { motion, useInView, useMotionValueEvent, useScroll, useTransform } from "motion/react"
+import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react"
 import { ButtonLink } from "@/components/button"
 import { Machine } from "@/components/home/machine"
 import room from "@/components/home/machine.module.css"
@@ -9,6 +9,7 @@ import { Stop } from "@/components/home/stop"
 import { COLLECTIONS, type Collection } from "@/lib/collections"
 import { COMPONENTS } from "@/lib/components"
 import { setTour } from "@/lib/look"
+import { useSeen } from "@/lib/use-seen"
 import { useStill } from "@/lib/use-still"
 
 const FULL = 0.62 // By this share of the pinned scroll the screen has become the page
@@ -22,7 +23,7 @@ export function Hero() {
   const fit = useRef({ x: 0, y: 0, scale: 1, origin: "50% 50%" })
   const [loaded, setLoaded] = useState<Collection | null>(null)
   const [awake, setAwake] = useState(true)
-  const seen = useInView(stage, { once: true, amount: 0.3 })
+  const seen = useSeen(stage, 0.3)
   const { scrollYProgress: p } = useScroll({ target: track, offset: ["start start", "end end"] })
   const page = useScroll()
 
@@ -93,10 +94,10 @@ export function Hero() {
         <div ref={stage} className="hero-stage flex flex-col overflow-clip">
           <motion.div style={{ opacity: away, y: lift }} className="wrap relative z-1 shrink-0 pt-[clamp(20px,3.4svh,44px)] text-center">
             <h1 className="display text-[clamp(38px,min(6.2vw,10.4svh),104px)] md:portrait:text-[8.6vw]">
-              <span className="rise block">Icons, type and motion</span>
+              <span className="rise block">Icons, fonts and motion</span>
               <span className="rise block" style={{ "--i": 1 } as CSSProperties}>that share one shape</span>
             </h1>
-            <p className="lead mx-auto mt-[clamp(12px,1.8svh,20px)] max-w-[58ch]">125 animated icons, two typefaces, {COMPONENTS.length} components and three agent skills. Free and open source.</p>
+            <p className="lead mx-auto mt-[clamp(12px,1.8svh,20px)] max-w-[58ch]">125 animated icons, two fonts, {COMPONENTS.length} components and three agent skills. Free and open source.</p>
             <div className="mt-[clamp(14px,2svh,22px)] flex flex-wrap justify-center gap-3">
               <ButtonLink href="/motion">Browse components</ButtonLink>
               <ButtonLink href="/icons" kind="quiet">Browse icons</ButtonLink>

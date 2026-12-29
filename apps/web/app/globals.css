@@ -62,6 +62,7 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-cell: var(--cell);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -412,3 +413,37 @@
   .wall-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wall-cell { height: var(--h3); contain-intrinsic-size: auto var(--h3); grid-area: var(--r3) / var(--c3) / span var(--s3); }
 }
+
+/* The opening screen. See lib/splash.ts. Not quite opaque, so the browser keeps drawing the page underneath and has it ready. */
+#splash { display: none; }
+[data-splash] #splash {
+  position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: repeat(8, 1fr); overflow: hidden; opacity: 0.998;
+  background: var(--background); cursor: pointer; animation: splash-over 0s 5s forwards;
+}
+#splash > div {
+  display: grid; place-items: center; margin-right: -1px; overflow: hidden; will-change: transform;
+  animation: splash-rise 620ms cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 38ms) backwards;
+}
+#splash span {
+  font-family: var(--font-display); font-size: min(17vw, 44vh); line-height: 1; padding-bottom: 0.14em; font-weight: 700; font-variation-settings: "ROND" 100;
+  animation: splash-letter 900ms cubic-bezier(0.3, 1.2, 0.4, 1) calc(var(--i) * 38ms + 180ms) backwards, splash-wave 1100ms ease-in-out calc(var(--i) * 70ms + 1150ms) infinite;
+}
+[data-splash="open"] #splash { background: none; pointer-events: none; }
+[data-splash="open"] #splash > div { transform: translateY(-101%); border-radius: 0 0 6vw 6vw; transition: transform 760ms cubic-bezier(0.72, 0, 0.18, 1) calc(var(--i) * 46ms), border-radius 400ms calc(var(--i) * 46ms); }
+[data-splash="open"] #splash span { translate: 0 22vh; transition: translate 760ms cubic-bezier(0.72, 0, 0.18, 1) calc(var(--i) * 46ms); }
+/* The page makes its own entrance once it can be seen. */
+[data-splash=""] .rise { animation-play-state: paused; }
+@keyframes splash-rise { from { transform: translateY(101%); } }
+@keyframes splash-letter { from { translate: 0 60%; font-weight: 300; font-variation-settings: "ROND" 0; } }
+@keyframes splash-wave { 50% { translate: 0 -6%; } }
+@keyframes splash-over { to { visibility: hidden; } }
+#splash .warm { position: absolute; bottom: 0; left: 0; display: flex; opacity: 0.02; perspective: 80px; }
+.warm i { width: 12px; height: 12px; background: linear-gradient(#ff5a2b, #2f62ff); border-radius: 3px; }
+.warm i:nth-child(1) { filter: blur(3px); }
+.warm i:nth-child(2) { backdrop-filter: blur(6px) saturate(1.4); background: rgb(255 255 255 / 0.2); }
+.warm i:nth-child(3) { mask: linear-gradient(#000, transparent); }
+.warm i:nth-child(4) { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.warm i:nth-child(5) { transform: rotateY(40deg) rotateX(20deg); backface-visibility: hidden; }
+.warm i:nth-child(6) { mix-blend-mode: multiply; background: conic-gradient(#f5c21b, #1dab6e, #f5c21b); }
+.warm i:nth-child(7) { filter: drop-shadow(0 2px 3px #0008); background: radial-gradient(#fff, #35bdea); }
+.warm i:nth-child(8) { box-shadow: inset 0 1px 2px #fff8, 0 4px 8px -2px #0008; }

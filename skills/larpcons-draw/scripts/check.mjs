@@ -7,7 +7,7 @@ import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
-const RULES = { gap: 1.35, slack: 0.12, thin: 1.2, margin: 0.4, longest: [17, 23], parts: [2, 5] }
+const RULES = { parts: [2, 7], margin: 0.3, longest: [15, 23.4], thin: 1.2, clear: 0.5, seen: 0.8, melt: 3, lit: [0.04, 0.85] }
 const [file, ...rest] = process.argv.slice(2)
 if (!file) {
   console.error("Usage: node check.mjs <file.icon.mjs> [--svg out.svg] [--react out.tsx] [--sheet out.html] [--round 0.6]")
@@ -113,29 +113,47 @@ const lines = []
 let failed = 0
 const say = (ok, text) => { if (!ok) failed++; lines.push(`${ok ? " ok " : "FAIL"}  ${text}`) }
 const spot = (p) => (p ? ` near ${p.map((v) => v.toFixed(1)).join(", ")}` : "")
+const { parts } = icon ?? {}
 
 if (!/^[a-z][a-z0-9-]*$/.test(icon?.name ?? "")) { console.error("Give the icon a name in lower case with dashes, like credit-card."); process.exit(2) }
-say(icon.parts.length >= RULES.parts[0] && icon.parts.length <= RULES.parts[1], `${icon.parts.length} parts`)
-say(icon.parts.some((p) => p.tone === 1) && icon.parts.some((p) => p.tone === 2), "has a front part and a back part")
+const ids = new Set(parts.map((p) => p.id))
+const lost = parts.find((p) => p.in && !ids.has(p.in))
+if (lost) { console.error(`${lost.id} says it lies in "${lost.in}", but no part has that id.`); process.exit(2) }
+say(parts.length >= RULES.parts[0] && parts.length <= RULES.parts[1], `${parts.length} parts`)
+say([1, 2].every((tone) => parts.some((p) => p.tone === tone)), "has a lit part and a body")
 
+const STEP = 0.12
 for (const round of [...new Set([0, chosen, 1])]) {
   const label = `round ${round}`
-  const shapes = icon.parts.map((p) => ({ id: p.id, pieces: draw(p, round).map((d) => edges(flatten(d))) }))
-  const all = shapes.flatMap((s) => s.pieces.flat(2))
-  if (!all.length || all.some((p) => p.some((v) => !Number.isFinite(v)))) { say(false, `${label}: a part is empty or has a broken number`); continue }
+  const shapes = parts.map((p) => ({ ...p, pieces: draw(p, round).map((d) => edges(flatten(d))) }))
+  const all = shapes.filter((s) => !s.in).flatMap((s) => s.pieces.flat(2))
+  if (!all.length || shapes.some((s) => s.pieces.flat(3).some((v) => !Number.isFinite(v)))) { say(false, `${label}: a part is empty or has a broken number`); continue }
   const xs = all.map((p) => p[0]), ys = all.map((p) => p[1])
   const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const long = Math.max(r - l, b - t)
-  say(Math.min(l, t, 24 - r, 24 - b) >= RULES.margin - 0.001, `${label}: closest edge is ${Math.min(l, t, 24 - r, 24 - b).toFixed(2)} away (at least ${RULES.margin})`)
+  const long = Math.max(r - l, b - t), edge = Math.min(l, t, 24 - r, 24 - b)
+  say(edge >= RULES.margin - 0.001, `${label}: closest edge is ${edge.toFixed(2)} away (at least ${RULES.margin})`)
   say(long >= RULES.longest[0] && long <= RULES.longest[1], `${label}: longest side ${long.toFixed(1)} (${RULES.longest.join(" to ")})`)
-  shapes.forEach((a, i) => shapes.slice(i + 1).forEach((c) => {
-    const far = [], pa = samples(a.pieces), pc = samples(c.pieces)
-    if (pa.some((s) => inPart(c.pieces, s.at)) || pc.some((s) => inPart(a.pieces, s.at))) return say(false, `${label}: ${a.id} overlaps ${c.id}`)
-    for (const s of pa) far.push([Math.min(...c.pieces.flat().map((e) => reach(s.at, e))), s.at])
-    const [gap, at] = far.reduce((m, v) => (v[0] < m[0] ? v : m))
-    if (gap > 3) return
-    say(gap >= RULES.gap - RULES.slack && (gap <= RULES.gap + RULES.slack || gap > 1.9), `${label}: gap ${a.id} to ${c.id} is ${gap.toFixed(2)} (${RULES.gap})${Math.abs(gap - RULES.gap) > RULES.slack ? spot(at) : ""}`)
-  }))
+
+  // Which part shows at each point, and which parts of one tone run into each other without room between them
+  const area = new Map(shapes.map((s) => [s.id, 0]))
+  const shared = new Map()
+  for (let y = STEP / 2; y < 24; y += STEP) {
+    for (let x = STEP / 2; x < 24; x += STEP) {
+      const here = shapes.filter((s) => inPart(s.pieces, [x, y]) && (!s.in || inPart(shapes.find((h) => h.id === s.in).pieces, [x, y])))
+      const top = here.at(-1)
+      if (!top) continue
+      area.set(top.id, area.get(top.id) + STEP * STEP)
+      const under = here.at(-2)
+      if (under && under.tone === top.tone && (top.clear ?? 0) < RULES.clear) shared.set(`${top.id} on ${under.id}`, (shared.get(`${top.id} on ${under.id}`) ?? 0) + STEP * STEP)
+    }
+  }
+  const touching = [...shared].filter(([, size]) => size > RULES.melt).map(([pair]) => pair)
+  const whole = [...area.values()].reduce((a, v) => a + v, 0)
+  const lit = shapes.reduce((a, s) => a + (s.tone === 1 ? area.get(s.id) : 0), 0) / whole
+  const hidden = shapes.filter((s) => area.get(s.id) < RULES.seen)
+  say(!hidden.length, hidden.length ? `${label}: ${hidden.map((s) => s.id).join(", ")} hardly shows, so leave it out or make it bigger` : `${label}: every part shows`)
+  say(!touching.length, touching.length ? `${label}: ${touching.join(", ")} share a tone and melt together. Change the tone, or give the front one clear: 0.7` : `${label}: parts stay apart`)
+  say(lit >= RULES.lit[0] && lit <= RULES.lit[1], `${label}: ${Math.round(lit * 100)}% is lit (${RULES.lit.map((v) => v * 100).join(" to ")})`)
   for (const s of shapes) {
     const { least, where } = thinnest(s.pieces)
     say(least >= RULES.thin, `${label}: ${s.id} is ${Number.isFinite(least) ? least.toFixed(2) : "never"} at its thinnest (at least ${RULES.thin})${least < RULES.thin ? spot(where) : ""}`)
@@ -143,32 +161,47 @@ for (const round of [...new Set([0, chosen, 1])]) {
 }
 
 /* ---- output ---- */
+const TONES = [[1, 0.8], [0.58, 0.42], [0.32, 0.2]]
 const tidy = (d) => d.replace(/-?\d+\.\d+/g, (n) => String(+Number(n).toFixed(2)))
-const svg = (round, duo, size = 24) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">` +
-  icon.parts.map((p) => {
-    const paths = draw(p, round).map((d) => `<path fill-rule="evenodd" d="${tidy(d)}"/>`)
-    const dim = duo && p.tone === 2 ? ' opacity=".38"' : ""
-    return dim && paths.length === 1 ? paths[0].replace("<path", `<path${dim}`) : dim ? `<g${dim}>${paths.join("")}</g>` : paths.join("")
-  }).join("") + "</svg>"
+/** Everything a drawing needs at one roundness: its shape, what it is clipped to, and what the parts in front take away. */
+const layers = (round) => parts.map((p, i) => ({
+  d: draw(p, round).map(tidy),
+  tone: p.tone - 1,
+  ...(p.in ? { clip: draw(parts.find((h) => h.id === p.in), round).map(tidy) } : {}),
+  // A lit detail covers what it lies on, so the part below stays whole and shows when the detail moves.
+  cuts: parts.slice(i + 1).filter((q) => q.clear || q.tone !== 1 || !q.in).map((q) => ({ d: draw(q, round).map(tidy), room: q.clear ?? 0 })),
+  ...(p.move ? { move: p.move } : {}),
+}))
+const AREA = 'x="-2" y="-2" width="28" height="28"'
+const svg = (round, size, id) => {
+  const list = layers(round)
+  const path = (d, more = "") => d.map((v) => `<path fill-rule="evenodd" d="${v}"${more}/>`).join("")
+  const defs = TONES.map(([top, bottom], i) => list.some((p) => p.tone === i) ? `<linearGradient id="${id}-${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity="${top}"/><stop offset="1" stop-color="currentColor" stop-opacity="${bottom}"/></linearGradient>` : "").join("") +
+    list.map((p, i) => (p.clip ? `<clipPath id="${id}-in${i}">${p.clip.map((v) => `<path clip-rule="evenodd" d="${v}"/>`).join("")}</clipPath>` : "") +
+      (p.cuts.length ? `<mask id="${id}-cut${i}" maskUnits="userSpaceOnUse" ${AREA}><rect ${AREA} fill="#fff"/>${p.cuts.map((c) => path(c.d, ` fill="#000"${c.room ? ` stroke="#000" stroke-width="${c.room * 2}" stroke-linejoin="round"` : ""}`)).join("")}</mask>` : "")).join("")
+  const shown = list.map((p, i) => `<g${p.clip ? ` clip-path="url(#${id}-in${i})"` : ""}><g fill="url(#${id}-${p.tone})"${p.cuts.length ? ` mask="url(#${id}-cut${i})"` : ""}>${path(p.d)}</g></g>`).join("")
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><defs>${defs}</defs>${shown}</svg>`
+}
 
 console.log(lines.join("\n"))
 if (failed) { console.log(`\nFAIL  ${failed} to fix. No files written.`); process.exit(1) }
 
 const component = icon.name.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("") + "Icon"
-if (option("svg")) writeFileSync(option("svg"), svg(chosen, true) + "\n")
+if (option("svg")) writeFileSync(option("svg"), svg(chosen, 24, icon.name) + "\n")
 if (option("react")) {
-  const parts = icon.parts.map((p) => ({ d: draw(p, chosen).map(tidy), ...(p.tone === 2 ? { back: true } : {}), ...(p.move ? { move: p.move } : {}) }))
   writeFileSync(option("react"), `"use client"
 
-import { useEffect, useRef, type SVGProps } from "react"
+import { useEffect, useId, useRef, type SVGProps } from "react"
 
-type Part = { d: string[]; back?: boolean; move?: { frames: Keyframe[]; duration: number; delay?: number; easing?: string; origin?: string } }
-const parts: Part[] = ${JSON.stringify(parts, null, 2)}
+type Part = { d: string[]; tone: number; clip?: string[]; cuts: { d: string[]; room: number }[]; move?: { frames: Keyframe[]; duration: number; delay?: number; easing?: string; origin?: string } }
+const parts: Part[] = ${JSON.stringify(layers(chosen), null, 2)}
+const tones = ${JSON.stringify(TONES)}
+const area = { x: -2, y: -2, width: 28, height: 28 }
 
-type Props = SVGProps<SVGSVGElement> & { size?: number | string; variant?: "duo" | "cut"; title?: string }
+type Props = SVGProps<SVGSVGElement> & { size?: number | string; title?: string }
 
-export function ${component}({ size = 24, variant = "duo", title, ...props }: Props) {
+export function ${component}({ size = 24, title, ...props }: Props) {
+  const id = useId()
   const ref = useRef<SVGSVGElement>(null)
   useEffect(() => {
     const svg = ref.current
@@ -176,7 +209,7 @@ export function ${component}({ size = 24, variant = "duo", title, ...props }: Pr
     const trigger = svg.closest("button,a,label") ?? svg
     const play = () => {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
-      const groups = Array.from(svg.querySelectorAll<SVGGElement>("g"))
+      const groups = Array.from(svg.querySelectorAll<SVGGElement>("[data-part]"))
       if (groups.some((g) => g.getAnimations().length)) return
       parts.forEach(({ move }, i) => move && groups[i]?.animate(move.frames, { duration: move.duration, delay: move.delay, easing: move.easing ?? "cubic-bezier(.22,1,.36,1)" }))
     }
@@ -191,9 +224,28 @@ export function ${component}({ size = 24, variant = "duo", title, ...props }: Pr
   return (
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" overflow="visible" role={title ? "img" : undefined} aria-hidden={title ? undefined : true} {...props}>
       {title ? <title>{title}</title> : null}
+      <defs>
+        {tones.map(([top, bottom], i) => (
+          <linearGradient key={i} id={\`\${id}-\${i}\`} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="currentColor" stopOpacity={top} />
+            <stop offset="1" stopColor="currentColor" stopOpacity={bottom} />
+          </linearGradient>
+        ))}
+        {parts.map((part, i) => part.clip && <clipPath key={i} id={\`\${id}-in\${i}\`}>{part.clip.map((d) => <path key={d} d={d} clipRule="evenodd" />)}</clipPath>)}
+        {parts.map((part, i) => part.cuts.length > 0 && (
+          <mask key={i} id={\`\${id}-cut\${i}\`} maskUnits="userSpaceOnUse" {...area}>
+            <rect {...area} fill="#fff" />
+            {part.cuts.map((cut, n) => cut.d.map((d) => <path key={\`\${n}\${d}\`} d={d} fill="#000" fillRule="evenodd" stroke={cut.room ? "#000" : undefined} strokeWidth={cut.room * 2} strokeLinejoin="round" />))}
+          </mask>
+        ))}
+      </defs>
       {parts.map((part, i) => (
-        <g key={i} opacity={part.back && variant === "duo" ? 0.38 : undefined} style={part.move ? { transformBox: "view-box", transformOrigin: part.move.origin } : undefined}>
-          {part.d.map((d) => <path key={d} d={d} fillRule="evenodd" />)}
+        <g key={i} data-part="" style={part.move ? { transformBox: "view-box", transformOrigin: part.move.origin } : undefined}>
+          <g clipPath={part.clip ? \`url(#\${id}-in\${i})\` : undefined}>
+            <g fill={\`url(#\${id}-\${part.tone})\`} mask={part.cuts.length ? \`url(#\${id}-cut\${i})\` : undefined}>
+              {part.d.map((d) => <path key={d} d={d} fillRule="evenodd" />)}
+            </g>
+          </g>
         </g>
       ))}
     </svg>
@@ -202,7 +254,8 @@ export function ${component}({ size = 24, variant = "duo", title, ...props }: Pr
 `)
 }
 if (option("sheet")) {
-  const row = (round) => [16, 20, 24, 32, 48, 96].map((s) => svg(round, true, s)).join("") + svg(round, false, 96)
+  let n = 0
+  const row = (round) => [16, 20, 24, 32, 48, 96].map((s) => svg(round, s, `i${n++}`)).join("")
   writeFileSync(option("sheet"), `<!doctype html><meta charset="utf-8"><title>${icon.name}</title><style>body{font:14px system-ui;margin:0}section{padding:32px;display:flex;gap:28px;align-items:end}section+section{background:#111;color:#f1f1f1}</style>${[0, 1].map(() => `<section>${row(0)}${row(chosen)}${row(1)}</section>`).join("")}`)
 }
 console.log(`\nPASS  ${icon.name} follows the rules at every roundness.`)

@@ -4,13 +4,13 @@ import { useRef, type ReactNode } from "react"
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
 import type { IconPath } from "@larpcons/react"
 import { useStill } from "@/lib/use-still"
-import softDuo from "@/lib/generated/soft-duo.json"
+import drawings from "@/lib/generated/soft-solid.json"
 
-const PATHS = (softDuo as unknown as Record<string, IconPath[]>).calendar!
+const PATHS = (drawings as unknown as Record<string, IconPath[]>).calendar!
 const RULES = [
   ["24", "units in the grid", "The shape fills about 20 of them, so mixed icons look the same size in a row."],
-  ["1.35", "units between parts", "The gap is always the same. It is what makes the set recognisable at 16 pixels."],
-  ["2", "tones, one colour", "The back part is your text colour at 38%. Change the text colour and both follow."],
+  ["3", "tones, one colour", "Lit, body and shade are all your text colour. Change it once and the whole icon follows."],
+  ["4", "styles from one set of parts", "Solid, Glass, Cut and Line share every point, so you can mix them in one product."],
   ["1", "drawing per icon", "Sharp, soft and round come from the same points, so no version drifts from the others."],
 ]
 
@@ -56,7 +56,7 @@ export function Anatomy() {
             </Layer>
             {[PATHS.filter((p) => p[1]), PATHS.filter((p) => !p[1])].map((paths, i) => (
               <Layer key={i} index={i + 1} open={open}>
-                <svg viewBox="0 0 24 24" fill="currentColor" className="size-full text-[#ff5a2b]">{paths.map(([d, back]) => <path key={d} d={d} opacity={back ? 0.38 : 1} />)}</svg>
+                <svg viewBox="0 0 24 24" fill="currentColor" className="size-full text-[#ff5a2b]">{paths.map(([d, tone]) => <path key={d} d={d} opacity={[1, 0.5, 0.26][tone ?? 0]} />)}</svg>
               </Layer>
             ))}
           </motion.div>

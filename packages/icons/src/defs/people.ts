@@ -1,59 +1,65 @@
-import { arc, box, circle, join, poly, stroke, type Geo } from "../../../geometry/src/index.ts"
-import { back, blink, front, grow, mark, pop, set, shift, swing, tilt } from "../define.ts"
+import { arc, box, circle, join, path, poly, stroke, type Geo } from "../../../geometry/src/index.ts"
+import { body, facet, grow, lit, on, pop, set, shade, shift, type Motion } from "../define.ts"
 
 const icon = set("People")
 const bust = (x: number, x2: number, y: number, y2: number, k = 1): Geo =>
-  poly([x, y, 1.6 * k, 6 * k], [x2, y, 1.6 * k, 6 * k], [x2, y2, 0.4, 2.6 * k], [x, y2, 0.4, 2.6 * k])
-const lens: Geo = () => ["M.8 12C3.4 7.2 7.3 4.6 12 4.6C16.7 4.6 20.6 7.2 23.2 12C20.6 16.8 16.7 19.4 12 19.4C7.3 19.4 3.4 16.8 .8 12Z"]
-const shield = poly([12, 1.4, 0.3, 2.4], [21.2, 4.8, 0.3, 2], [20.6, 16, 1.5, 8], [12, 23, 0.3, 2], [3.4, 16, 1.5, 8], [2.8, 4.8, 0.3, 2])
+  poly([x, y, 1.6 * k, 6.4 * k], [x2, y, 1.6 * k, 6.4 * k], [x2, y2, 0.4, 3 * k], [x, y2, 0.4, 3 * k])
+const lens = path("M.5 12C3.2 6.9 7.2 4.2 12 4.2C16.8 4.2 20.8 6.9 23.5 12C20.8 17.1 16.8 19.8 12 19.8C7.2 19.8 3.2 17.1 .5 12Z")
+const guard = (d: number): Geo => poly([12, 0.9 + d * 1.2, 0.3, 2.4], [22 - d, 4.6 + d * 0.8, 0.3, 2], [21.2 - d, 16.4 - d * 0.3, 1.5, 8], [12, 23.3 - d * 1.2, 0.3, 2], [2.8 + d, 16.4 - d * 0.3, 1.5, 8], [2 + d, 4.6 + d * 0.8, 0.3, 2])
+const look: Motion = {
+  frames: [{ transform: "none" }, { transform: "translateX(-2.2px)", offset: 0.25 }, { transform: "translateX(2.2px)", offset: 0.65 }, { transform: "none" }],
+  duration: 900, easing: "ease-in-out",
+}
+const hasp = (end: number): Geo => stroke(3, [7, 14], [7, 2.7, 2.4, 5], [17, 2.7, 2.4, 5], [17, end])
+const chest = [
+  body("case", box(2.6, 9.4, 21.4, 22.6, 0.4, 4), { clear: 0.7 }),
+  on("case", "keyhole", join(circle(12, 14.6, 2.3), box(10.8, 14.6, 13.2, 19.2, 0.2, 1.1)), { line: "ink" }),
+]
 
 export const peopleIcons = [
   icon("user", "person account profile",
-    front("head", box(7, 1.6, 17, 11.8, 2.6, 5.1), { move: shift(0, -1.1) }),
-    back("body", bust(3, 21, 13.4, 22.2), { move: shift(0, 0.4) })),
+    body("shoulders", bust(2.4, 21.6, 12.6, 22.6), { move: shift(0, 0.3) }),
+    lit("head", box(6.4, 1.2, 17.6, 12.4, 2.8, 5.6), { clear: 0.8, move: shift(0, -0.8) })),
   icon("users", "team people group members",
-    back("head-b", box(13.4, 2.8, 21.4, 11, 2, 4.1), { gap: ["head-a"], move: shift(0.7, -0.6) }),
-    back("body-b", bust(12, 23.4, 12.6, 21, 0.8), { gap: ["body-a"], move: shift(0.7, 0) }),
-    front("head-a", box(4, 2.6, 13, 11.8, 2.4, 4.6), { move: shift(-0.5, -0.8) }),
-    front("body-a", bust(0.8, 16.2, 13.4, 22, 0.95), { move: shift(-0.5, 0) })),
+    shade("back-body", bust(11, 23.4, 11.4, 20.8, 0.85), { move: shift(0.7, 0) }),
+    body("back-head", box(12.8, 2, 21.4, 10.6, 2.2, 4.3), { clear: 0.6, move: shift(0.7, -0.6) }),
+    body("front-body", bust(0.6, 17.4, 13, 22.6, 0.95), { clear: 0.8, move: shift(-0.5, 0) }),
+    lit("front-head", box(4, 2.8, 14, 12.8, 2.5, 5), { clear: 0.8, move: shift(-0.5, -0.8) })),
   icon("user-plus", "invite add member",
-    front("head", box(4.2, 1.8, 13.8, 11.6, 2.4, 4.9)),
-    back("body", bust(0.8, 17.2, 13.2, 22, 0.95)),
-    front("plus", join(stroke(2.5, [19.6, 4.6], [19.6, 12]), stroke(2.5, [15.9, 8.3], [23.3, 8.3])), { ink: true, move: pop(19.6, 8.3, 480) })),
+    body("shoulders", bust(0.6, 18, 13, 22.6, 0.95)),
+    lit("head", box(4, 1.6, 14.6, 12.2, 2.6, 5.3), { clear: 0.8 }),
+    lit("plus", join(stroke(2.7, [19.4, 4.2], [19.4, 11.8]), stroke(2.7, [15.6, 8], [23.2, 8])), { clear: 0.8, move: pop(19.4, 8, 480) })),
   icon("id", "card identity badge profile",
-    back("card", box(1.4, 3.4, 22.6, 20.6, 0.4, 4)),
-    mark("face", "card", circle(7.9, 9.5, 2.3), { move: shift(0, -0.7) }),
-    mark("neck", "card", poly([4.4, 13.4, 0.8, 2.6], [11.4, 13.4, 0.8, 2.6], [11.4, 16.6, 0.2, 0.9], [4.4, 16.6, 0.2, 0.9])),
-    mark("a", "card", stroke(2, [14.4, 9.4], [19, 9.4]), { move: grow(0.4, 1, 14.4, 9.4) }),
-    mark("b", "card", stroke(2, [14.4, 14], [17.4, 14]), { move: grow(0.4, 1, 14.4, 14, 560, 80) })),
+    lit("clip", box(8.8, 1.4, 15.2, 8, 0.4, 1.8)),
+    body("card", box(1.2, 4.2, 22.8, 21.8, 0.4, 3.8), { clear: 0.7 }),
+    on("card", "face", circle(7.8, 10.7, 2.5), { move: shift(0, -0.5) }),
+    on("card", "neck", poly([3.9, 14.4, 0.8, 2.8], [11.7, 14.4, 0.8, 2.8], [11.7, 18.2, 0.2, 1.1], [3.9, 18.2, 0.2, 1.1])),
+    on("card", "a", stroke(2.1, [14.6, 11], [19, 11]), { move: grow(0.4, 1, 14.4, 11) }),
+    on("card", "b", stroke(2.1, [14.6, 15.6], [17.2, 15.6]), { move: grow(0.4, 1, 14.4, 15.6, 560, 80) })),
   icon("lock", "secure private password",
-    back("shackle", stroke(2.6, [7.3, 13], [7.3, 2.9, 2.4, 4.7], [16.7, 2.9, 2.4, 4.7], [16.7, 13]), { ink: true, gap: ["body"], move: shift(0, 1) }),
-    front("body", box(3.4, 10.2, 20.6, 22.2, 0.4, 4.2)),
-    mark("hole", "body", box(10.7, 13.9, 13.3, 18.5, 0.3, 1.3))),
+    lit("hasp", hasp(14), { move: shift(0, 1) }), ...chest),
   icon("unlock", "open access unsecure",
-    back("shackle", stroke(2.6, [7.3, 13], [7.3, 2.9, 2.4, 4.7], [16.7, 2.9, 2.4, 4.7], [16.7, 6.4]), { ink: true, gap: ["body"], move: shift(0, -1.2) }),
-    front("body", box(3.4, 10.2, 20.6, 22.2, 0.4, 4.2)),
-    mark("hole", "body", box(10.7, 13.9, 13.3, 18.5, 0.3, 1.3))),
+    lit("hasp", hasp(6.6), { move: shift(0, -0.8) }), ...chest),
   icon("shield", "security protect safe verified",
-    back("plate", shield),
-    mark("tick", "plate", stroke(2.5, [7.6, 12.2], [10.9, 15.4, 0, 0.3], [16.6, 8.8]), { move: pop(10.9, 15.4, 480) })),
+    shade("rim", guard(0)),
+    body("plate", guard(2.4), { cut: "skip", line: "skip" }),
+    on("rim", "tick", stroke(2.8, [7.4, 12.2], [10.8, 15.5, 0, 0.3], [16.8, 8.7]), { move: pop(10.9, 15.4, 480) })),
   icon("eye", "view show visible watch",
-    back("lid", lens, { gap: ["iris"] }),
-    front("iris", circle(12, 12, 3.5), { move: {
-      frames: [{ transform: "none" }, { transform: "translateX(-2.6px)", offset: 0.25 }, { transform: "translateX(2.6px)", offset: 0.65 }, { transform: "none" }],
-      duration: 900, easing: "ease-in-out",
-    } })),
+    body("white", lens),
+    lit("iris", circle(12, 12, 4.8), { clear: 0.8, move: look }),
+    on("iris", "pupil", circle(12, 12, 2), { tone: 3, cut: "keep", move: look })),
   icon("eye-off", "hide hidden invisible",
-    back("lid", lens, { gap: ["iris", "slash"] }),
-    back("iris", circle(12, 12, 3.5), { gap: ["slash"] }),
-    front("slash", stroke(2.6, [3, 2.8], [21, 21.2]), { ink: true, move: grow(0.2, 0.2, 3, 2.8) })),
+    shade("white", lens),
+    body("iris", circle(12, 12, 4.6), { clear: 0.8 }),
+    lit("slash", stroke(2.9, [3.4, 2.8], [20.6, 21.2]), { clear: 1.1, move: grow(0.2, 0.2, 3, 2.8) })),
   icon("scan", "qr focus face id",
-    back("corners", join(
-      stroke(2.6, [3.1, 8.2], [3.1, 3.1, 0.4, 3.4], [8.2, 3.1]), stroke(2.6, [15.8, 3.1], [20.9, 3.1, 0.4, 3.4], [20.9, 8.2]),
-      stroke(2.6, [20.9, 15.8], [20.9, 20.9, 0.4, 3.4], [15.8, 20.9]), stroke(2.6, [8.2, 20.9], [3.1, 20.9, 0.4, 3.4], [3.1, 15.8])), { ink: true, move: grow(0.92, 0.92, 12, 12) }),
-    front("beam", stroke(2.6, [6.6, 12], [17.4, 12]), { ink: true, move: {
-      frames: [{ transform: "none" }, { transform: "translateY(-4px)", offset: 0.25 }, { transform: "translateY(4px)", offset: 0.7 }, { transform: "none" }],
+    body("corners", join(
+      stroke(2.9, [3, 8.4], [3, 3, 0.4, 3.6], [8.4, 3]), stroke(2.9, [15.6, 3], [21, 3, 0.4, 3.6], [21, 8.4]),
+      stroke(2.9, [21, 15.6], [21, 21, 0.4, 3.6], [15.6, 21]), stroke(2.9, [8.4, 21], [3, 21, 0.4, 3.6], [3, 15.6])), { move: grow(0.92, 0.92, 12, 12) }),
+    shade("glow", box(6.8, 6.8, 17.2, 17.2, 0.3, 2.2), { cut: "skip", line: "skip" }),
+    lit("beam", stroke(2.9, [5.4, 12], [18.6, 12]), { clear: 0.7, move: {
+      frames: [{ transform: "none" }, { transform: "translateY(-3.4px)", offset: 0.25 }, { transform: "translateY(4px)", offset: 0.7 }, { transform: "none" }],
       duration: 1000, easing: "ease-in-out",
     } })),
 ]
-void arc; void blink; void swing; void tilt
+void arc; void facet

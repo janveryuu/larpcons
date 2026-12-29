@@ -1,8 +1,11 @@
+import { useId } from "react"
 import type { IconData, StaticIconProps } from "./icon-data.js"
+import { Paint } from "./paint.js"
 
 /** Draws an icon with no client code. Safe in server components. */
 export function createStaticIcon(name: string, data: IconData) {
-  function StaticIcon({ size = 24, variant = "duo", title, ...props }: StaticIconProps) {
+  function StaticIcon({ size = 24, variant = "solid", title, ...props }: StaticIconProps) {
+    const id = useId()
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -15,9 +18,7 @@ export function createStaticIcon(name: string, data: IconData) {
         {...props}
       >
         {title ? <title>{title}</title> : null}
-        {data[variant].map(([d, back], i) => (
-          <path key={i} d={d} opacity={back && variant === "duo" ? 0.38 : undefined} />
-        ))}
+        <Paint paths={data[variant]} variant={variant} id={id} />
       </svg>
     )
   }

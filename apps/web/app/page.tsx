@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { ButtonLink } from "@/components/button"
 import { Code } from "@/components/code"
 import { Faq } from "@/components/faq"
@@ -9,7 +8,8 @@ import { Library } from "@/components/home/library"
 import { Morph } from "@/components/home/morph"
 import { SkillScene } from "@/components/home/skill-scene"
 import { Stop } from "@/components/home/stop"
-import { TypeTester } from "@/components/type-tester"
+import { Shelf } from "@/components/skills/shelf"
+import { TypeTester } from "@/components/fonts/tester"
 import { FAQ } from "@/lib/faq"
 import { SITE } from "@/lib/site"
 import { SKILLS } from "@/lib/skills"
@@ -28,7 +28,7 @@ export default function Home() {
       <Stop at={80}>
       <section aria-labelledby="type" className="border-b">
         <div className={`wrap ${space}`}>
-          <h2 id="type" className="sr-only">Typefaces</h2>
+          <h2 id="type" className="sr-only">Fonts</h2>
           <TypeTester />
           <div className="mt-[clamp(48px,6vw,96px)] grid gap-12 lg:gap-20 text-center lg:grid-cols-2">
             <div>
@@ -39,7 +39,7 @@ export default function Home() {
               <h3 className="text-[clamp(24px,2.6vw,36px)] leading-tight font-medium tracking-[-0.02em]">{SITE.name} Text</h3>
               <p className="mt-3 max-w-[44ch] text-muted-foreground mx-auto">For paragraphs, like this one. Adapted from Allo with squarer bowls and a tailed l, so Il1 never gets confusing.</p>
             </div>
-            <div className="self-end justify-self-center lg:col-span-2"><ButtonLink href="/type" kind="quiet">See both typefaces</ButtonLink></div>
+            <div className="self-end justify-self-center lg:col-span-2"><ButtonLink href="/fonts" kind="quiet">See both fonts</ButtonLink></div>
           </div>
         </div>
       </section>
@@ -51,17 +51,12 @@ export default function Home() {
         <div className={`wrap ${space}`}>
           <h2 id="skills" className="display display-2 max-w-[16ch] mx-auto text-center">Teach your coding agent to do this</h2>
           <SkillScene />
-          <ul className="mt-6 lg:grid lg:grid-cols-3">
-            {SKILLS.map((skill) => (
-              <li key={skill.slug} className="border-b text-center lg:border-b-0 lg:not-first:border-l">
-                <Link href={`/skills#${skill.slug}`} className="group grid gap-x-8 md:items-baseline justify-items-center gap-y-3 px-6 py-10">
-                  <span className="display text-[clamp(30px,3.4vw,52px)] transition-[translate] duration-300 ease-out group-hover:-translate-y-1">{skill.name}</span>
-                  <span className="text-[17px]">{skill.job}</span>
-                  <span className="text-muted-foreground">“{skill.ask}”</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="mx-auto max-w-[1180px] overflow-x-clip pt-[clamp(56px,7vw,112px)] pb-6">
+            <Shelf linked />
+            <ul className="grid gap-8 pt-10 text-center md:grid-cols-3">
+              {SKILLS.map((skill) => <li key={skill.slug}><p className="text-[17px]">{skill.job}</p><p className="pt-1 text-muted-foreground">“{skill.ask}”</p></li>)}
+            </ul>
+          </div>
         </div>
       </section>
 

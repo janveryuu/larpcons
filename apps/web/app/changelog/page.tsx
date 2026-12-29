@@ -7,9 +7,19 @@ export const metadata: Metadata = { title: "Changelog", description: "What chang
 
 const ENTRIES = [
   {
+    version: "0.2.0", date: "29 December 2026", title: "Icons redrawn, skills as books",
+    points: [
+      `All ${ICONS.length} icons redrawn as real objects, with three tones and light from above`,
+      "Two new styles: Solid, which replaces Duo, and Glass",
+      "The three agent skills are books you can open and read",
+      "Type is now called Fonts, and shows one font at a time",
+      "An opening screen that gets the graphics ready before you arrive",
+    ],
+  },
+  {
     version: "0.1.0", date: "28 December 2026", title: "First version",
     points: [
-      `${ICONS.length} icons in Duo, Cut and Line, each drawn sharp, soft and round`,
+      `125 icons in Duo, Cut and Line, each drawn sharp, soft and round`,
       "A headline typeface drawn from zero, with weight and roundness axes",
       "A text typeface adapted from Allo, with weight, roundness and optical size axes",
       `${COMPONENTS.length} motion components for React`,

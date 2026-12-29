@@ -1,28 +1,23 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, type ReactNode } from "react"
 import { playIcon, type IconPath, type IconVariant } from "@larpcons/react"
-import { Button } from "@/components/button"
 import { Glyph, Icon } from "@/components/glyph"
 
-/** The icon, large, on its own 24 unit grid */
-export function Stage({ paths, variant, name }: { paths: IconPath[]; variant: IconVariant; name: string }) {
+/** The icon, large. It plays when you point at it or press it. */
+export function Stage({ paths, variant, name, color, className = "", children }: { paths: IconPath[]; variant: IconVariant; name: string; color: string; className?: string; children?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   const play = (): void => {
-    const svg = box.current?.querySelector<SVGSVGElement>("svg[data-variant]")
+    const svg = box.current?.querySelector<SVGSVGElement>("[data-big]")
     if (svg) playIcon(svg, paths)
   }
   return (
-    <div ref={box} onPointerEnter={play} className="relative aspect-square overflow-hidden rounded-lg border bg-card">
-      <div className="absolute inset-[13%]">
-        <svg aria-hidden viewBox="0 0 24 24" className="absolute inset-0 size-full overflow-visible text-foreground">
-          {Array.from({ length: 25 }, (_, i) => (
-            <path key={i} d={`M${i} 0V24M0 ${i}H24`} stroke="currentColor" strokeWidth={0.03} opacity={i % 12 === 0 ? 0.5 : 0.16} />
-          ))}
-        </svg>
-        <Glyph key={`${name}-${variant}`} paths={paths} variant={variant} size="100%" title={`${name.replace(/-/g, " ")} icon`} className="relative" />
+    <div className={`relative grid aspect-square place-items-center bg-cell ${className}`}>
+      <div ref={box} data-art onPointerEnter={play} onClick={play} className="grid size-[58%] place-items-center" style={{ color: color || undefined }}>
+        <Glyph key={`${name}-${variant}`} data-big paths={paths} variant={variant} size="100%" title={`${name.replace(/-/g, " ")} icon`} />
       </div>
-      <Button kind="bare" onClick={play} aria-label="Play the animation" className="absolute right-1.5 bottom-1.5 px-3"><Icon name="play" live={false} /></Button>
+      <button type="button" onClick={play} aria-label="Play the animation" className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-control text-muted-foreground transition-[background-color,color,scale] hover:bg-foreground/8 hover:text-foreground active:scale-[0.94]"><Icon name="play" live={false} /></button>
+      {children}
     </div>
   )
 }

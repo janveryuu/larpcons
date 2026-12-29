@@ -1,0 +1,121 @@
+/* One book. Every size is a share of its height: --u is one hundredth of it, so the same book stands on the shelf and lies open. */
+.book {
+  --w: calc(var(--u) * 72);
+  --d: calc(var(--u) * 8);
+  position: relative;
+  width: calc(var(--w) * 2);
+  height: calc(var(--u) * 100);
+  transform-style: preserve-3d;
+}
+.book > * { position: absolute; }
+
+/* Woven cloth: two sets of threads, one light and one dark. */
+.cloth {
+  background-color: var(--cloth);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.09) 0 1px, transparent 1px 3px);
+}
+
+.back { left: 50%; width: var(--w); height: 100%; transform: translateZ(calc(var(--d) * -1)); border-radius: 0 calc(var(--u) * 1) calc(var(--u) * 1) 0; }
+.spine {
+  right: 50%; width: var(--d); height: 100%;
+  transform-origin: 100% 50%; transform: rotateY(-90deg);
+  background-blend-mode: normal;
+}
+.spine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.1) 38%, rgb(255 255 255 / 0.16) 62%, rgb(0 0 0 / 0.16)); }
+.spineText {
+  position: absolute; inset: 0; display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between;
+  writing-mode: vertical-rl; padding-block: calc(var(--u) * 6); color: var(--foil); font-size: calc(var(--u) * 4.6); line-height: 1;
+  justify-content: center;
+}
+/* The coloured top edge of the pages */
+.top {
+  left: 50%; top: calc(var(--d) * -0.82); width: calc(var(--w) - var(--u) * 1.4); height: calc(var(--d) * 0.82);
+  transform-origin: 50% 100%; transform: translateY(calc(var(--u) * 1.4)) translateZ(calc(var(--d) * -0.09)) rotateX(90deg);
+  background: repeating-linear-gradient(0deg, var(--edge) 0 1px, color-mix(in srgb, var(--edge), #000 16%) 1px 2px);
+}
+.ribbon {
+  left: calc(50% + var(--w) * 0.74); bottom: calc(var(--u) * -5.5); width: calc(var(--u) * 2.2); height: calc(var(--u) * 9);
+  background: var(--edge); transform: translateZ(calc(var(--d) * -0.45));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+}
+
+/* Paper */
+.half { width: calc(var(--w) - var(--u) * 1.4); height: calc(100% - var(--u) * 2.8); top: calc(var(--u) * 1.4); }
+.right { left: 50%; transform: translateZ(calc(var(--u) * -0.35)); }
+.stack { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #fffdf7 0 1px, #cfc6b2 1px 2px); border-radius: 2px; transition: translate 500ms var(--ease-out); }
+.paper { position: absolute; inset: 0; overflow: hidden; background: var(--paper); color: #1c1a16; }
+.paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.onRight::after { background: linear-gradient(90deg, rgb(60 40 10 / 0.26), rgb(60 40 10 / 0.07) 5%, transparent 14%, transparent 92%, rgb(60 40 10 / 0.05)); }
+.onLeft::after { background: linear-gradient(270deg, rgb(60 40 10 / 0.22), rgb(60 40 10 / 0.06) 5%, transparent 14%); }
+.cast { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+
+/* The front board, with whatever lies on its inside. It opens and closes as one piece. */
+.lid { left: 50%; width: var(--w); height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 1000ms cubic-bezier(0.45, 0.05, 0.2, 1); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cover {
+  overflow: hidden; color: var(--foil); border-radius: 0 calc(var(--u) * 1) calc(var(--u) * 1) 0;
+  box-shadow: inset calc(var(--u) * -0.3) 0 calc(var(--u) * 0.5) rgb(255 255 255 / 0.22), inset 0 calc(var(--u) * 0.3) calc(var(--u) * 0.4) rgb(255 255 255 / 0.25), inset 0 calc(var(--u) * -0.4) calc(var(--u) * 0.6) rgb(0 0 0 / 0.25);
+}
+/* The groove the board bends along, and light falling across it */
+.cover::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.14) 2.4%, transparent 4%, rgb(0 0 0 / 0.3) 6%, rgb(255 255 255 / 0.18) 7.4%, transparent 9.4%),
+    linear-gradient(112deg, rgb(255 255 255 / 0.2), transparent 42%, rgb(0 0 0 / 0.16));
+}
+.inside { transform: rotateY(180deg) translateZ(calc(var(--u) * 0.2)); border-radius: calc(var(--u) * 1) 0 0 calc(var(--u) * 1); }
+.left { position: absolute; right: 0; }
+
+/* On the shelf */
+.standing { pointer-events: none; transform: perspective(calc(var(--u) * 340)) rotateX(-5deg) rotateY(34deg); transition: transform 600ms cubic-bezier(0.2, 1.1, 0.3, 1); }
+.shut { transform: translateX(-50%); }
+
+/* A page while it turns: strips, each hanging on the one before, so the paper bends. */
+.leaf { left: 50%; transform-style: preserve-3d; transform: translateZ(calc(var(--u) * 0.3)); }
+.strip { position: absolute; top: 0; left: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.slice { position: absolute; inset: 0 -0.6px 0 0; overflow: hidden; background: var(--paper); color: #1c1a16; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.slice::after { content: ""; position: absolute; inset: 0; background: #2b1c05; opacity: var(--dark, 0); }
+.behind { transform: rotateY(180deg); inset: 0 0 0 -0.6px; }
+
+/* Reader */
+.reader { --paper: #fcf9f1; }
+[data-theme="dark"] .reader { --paper: #ece6d8; }
+.fly { transform-style: preserve-3d; transform: translate3d(var(--dx), var(--dy), 0) scale(var(--s)) perspective(calc(var(--u) * 340)) rotateX(-5deg) rotateY(34deg); transition: transform 760ms cubic-bezier(0.5, 0, 0.16, 1) 420ms; }
+/* The page lies a little behind these planes, so they let every press through to it. */
+.reader :is(.fly, .slide, .book) { pointer-events: none; }
+.reader .book > * { pointer-events: auto; }
+.slide { transform-style: preserve-3d; transform: translateX(-25%); transition: transform 900ms cubic-bezier(0.45, 0.05, 0.2, 1) 60ms; }
+.reader[data-open] .fly { transform: translate3d(0, 0, 0) scale(1) perspective(calc(var(--u) * 340)) rotateX(0deg) rotateY(0deg); transition-delay: 0ms; }
+.reader[data-open] .slide { transform: none; transition-delay: 380ms; }
+.reader[data-open] .lid { transform: rotateY(-180deg); transition-delay: 380ms; }
+.reader[data-single] .slide, .reader[data-single][data-open] .slide { transform: translateX(-25%); }
+.reader .back { transition: transform 900ms var(--ease-out); }
+.reader[data-open] .back { transform: translateZ(calc(var(--u) * -0.7)); transition-delay: 500ms; }
+.reader .spine, .reader .top { transition: opacity 200ms 700ms; }
+.reader[data-open] .spine, .reader[data-open] .top { opacity: 0; transition-delay: 760ms; }
+.fade { opacity: 0; transition: opacity 260ms; }
+.reader[data-open] .fade { opacity: 1; transition: opacity 400ms 700ms; }
+.wall { opacity: 0; transition: opacity 500ms 500ms; }
+.reader[data-open] .wall { opacity: 1; transition-delay: 0ms; }
+
+/* Thumb tabs: chapters still to come stick out on the right, the ones behind you on the left. */
+.tab { isolation: isolate; position: absolute; display: grid; place-items: center; width: 38px; height: 44px; color: #1c1a16; font-size: 15px; font-variant-numeric: tabular-nums; }
+.tab::before { content: ""; position: absolute; inset: 2px 6px 2px 0; z-index: -1; background: var(--edge); border-radius: 0 6px 6px 0; box-shadow: inset 5px 0 5px -4px rgb(0 0 0 / 0.35); transition: inset 200ms var(--ease-out), background-color 200ms; }
+.tabRight { left: 100%; }
+.tabLeft { right: 100%; }
+.tabLeft::before { inset: 2px 0 2px 6px; border-radius: 6px 0 0 6px; box-shadow: inset -5px 0 5px -4px rgb(0 0 0 / 0.35); }
+.tabRight:hover::before { right: 0; }
+.tabLeft:hover::before, .tab[aria-current]::before { left: 0; }
+.tab[aria-current] { color: #fff; }
+.tab[aria-current]::before { background: var(--cloth); }
+
+@media (hover: hover) {
+  .spot:hover .standing { transform: perspective(calc(var(--u) * 340)) translateY(calc(var(--u) * -3)) rotateX(-5deg) rotateY(26deg); }
+  .spot:hover .lid { transform: rotateY(-44deg); transition: transform 600ms cubic-bezier(0.2, 1.1, 0.3, 1); }
+}
+.spot:focus-visible .standing { transform: perspective(calc(var(--u) * 340)) translateY(calc(var(--u) * -3)) rotateX(-5deg) rotateY(26deg); }
+@media (prefers-reduced-motion: reduce) {
+  .fly, .slide, .reader[data-open] .fly, .reader[data-open] .slide, .reader[data-open] .lid { transition-delay: 0ms !important; }
+}

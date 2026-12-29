@@ -24,13 +24,13 @@ export async function generateMetadata({ params }: PageProps<"/icons/[name]">): 
   const { name } = await params
   const icon = ICONS.find((i) => i.name === name)
   if (!icon) return {}
-  return { title: `${name.replace(/-/g, " ")} icon`, description: `Animated ${name.replace(/-/g, " ")} icon in three styles. Also found as ${icon.tags.join(", ")}. Copy it as SVG or React.` }
+  return { title: `${name.replace(/-/g, " ")} icon`, description: `Animated ${name.replace(/-/g, " ")} icon in four styles. Also found as ${icon.tags.join(", ")}. Copy it as SVG or React.` }
 }
 
 export default function IconPage({ params }: PageProps<"/icons/[name]">) {
   return (
     <div className="wrap pt-6 pb-24">
-      <nav aria-label="Breadcrumb" className="text-center"><Link href="/icons" className="inline-flex min-h-11 items-center text-[15px] text-muted-foreground transition-colors hover:text-foreground">All icons</Link></nav>
+      <nav aria-label="Breadcrumb"><Link href="/icons" className="inline-flex min-h-11 items-center text-[15px] text-muted-foreground transition-colors hover:text-foreground">All icons</Link></nav>
       <Suspense fallback={<Waiting />}>
         <Content name={params.then((p) => p.name)} />
       </Suspense>
@@ -40,9 +40,9 @@ export default function IconPage({ params }: PageProps<"/icons/[name]">) {
 
 function Waiting() {
   return (
-    <div aria-hidden className="mt-2 grid mx-auto max-w-[460px] gap-7">
-      <Bone className="aspect-square rounded-lg" />
-      <div className="flex max-w-[520px] flex-col gap-7"><Bone className="h-24 w-3/5" /><Bone className="h-24" /><Bone className="h-28" /><Bone className="h-36" /></div>
+    <div aria-hidden className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
+      <Bone className="aspect-[1.3] rounded-xl lg:aspect-auto lg:min-h-[640px]" />
+      <div className="flex flex-col gap-7"><Bone className="h-24 w-3/5" /><Bone className="h-24" /><Bone className="h-28" /><Bone className="h-36" /></div>
     </div>
   )
 }
@@ -79,7 +79,7 @@ async function Content({ name: slug }: { name: Promise<string> }) {
 
       <section aria-labelledby="add" className="grid gap-6 pt-[clamp(56px,7vw,104px)] lg:grid-cols-[1fr_1fr]">
         <h2 id="add" className="display display-3 lg:col-span-2 text-center">Add it to your project</h2>
-        <Code title="Package" code={reactSnippet([icon], "duo", 24)} />
+        <Code title="Package" code={reactSnippet([icon], "solid", 24)} />
         <Code title="Copy the file into your project" code={`${command([name])}\n\nimport { ${icon.component} } from "@/components/icons/${name}"`} />
       </section>
 
@@ -89,7 +89,7 @@ async function Content({ name: slug }: { name: Promise<string> }) {
           {near.map((i) => (
             <li key={i.name}>
               <Link href={`/icons/${i.name}`} prefetch={false} className="flex h-[116px] flex-col items-center justify-center gap-3.5 rounded-lg transition-colors hover:bg-accent w-[104px]">
-                <Glyph paths={SETS.soft[i.name]!.duo} size={32} live />
+                <Glyph paths={SETS.soft[i.name]!.solid} size={32} live />
                 <span className="text-[13px] text-muted-foreground">{i.name.replace(/-/g, " ")}</span>
               </Link>
             </li>

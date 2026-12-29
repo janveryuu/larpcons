@@ -14,7 +14,7 @@ export function faces(icons?: ReactNode): Slab[] {
       face: icons ?? <div className="grid size-full grid-cols-3 place-items-center p-7">{NINE.map((name) => <Icon key={name} name={name} size={52} live={false} />)}</div>,
     },
     {
-      id: "type", label: "Type", note: "2", href: "/type", tone: "dark",
+      id: "fonts", label: "Fonts", note: "2", href: "/fonts", tone: "dark",
       face: <div className="display grid size-full place-items-center pb-5 text-[190px]">Rg</div>,
     },
     {

@@ -1,12 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import ui from "@/lib/generated/ui.json"
+import shapes from "@/lib/generated/morph.json"
 import { useAutoplay } from "@/lib/autoplay"
 import { IconMorph } from "@/registry/motion/icon-morph"
 
 const NAMES = ["heart", "star", "bell", "play", "pause", "cloud", "lock", "home"] as const
-const SHAPES = ui.soft as unknown as Record<string, [path: string, tone: number][]>
+const SHAPES = shapes as unknown as Record<string, [path: string, tone: number][]>
 const paths = (name: string): string[] => SHAPES[name]!.map(([d]) => d)
 
 export default function Demo() {

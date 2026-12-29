@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
+import { Splash } from "@/components/splash"
 import { lookScript } from "@/lib/look-script"
 import { SITE } from "@/lib/site"
+import { splashFlag } from "@/lib/splash"
 import "./globals.css"
 
 const headline = localFont({
@@ -49,7 +51,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${headline.variable} ${text.variable} ${mono.variable}`}>
       <body suppressHydrationWarning>
-        <script dangerouslySetInnerHTML={{ __html: lookScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${lookScript};${splashFlag}` }} />
+        <Splash />
         <a href="#main" className="fixed top-2 left-2 z-50 -translate-y-20 rounded-control bg-primary px-4 py-3 text-primary-foreground focus:translate-y-0">Skip to content</a>
         <Header />
         <main id="main">{children}</main>

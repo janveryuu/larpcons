@@ -3,6 +3,7 @@
 import { useRef, useState } from "react"
 import { useMotionValueEvent, useScroll } from "motion/react"
 import { collection } from "@/lib/collections"
+import { LiveIcon } from "@/components/live-icon"
 import invoice from "@/lib/generated/invoice.json"
 import { useRound } from "@/lib/look"
 import { useStill } from "@/lib/use-still"
@@ -24,7 +25,7 @@ export function SkillScene() {
   const shown = Math.floor(clamp((at - 0.42) / 0.5) * lines.length)
   const outline = clamp((at - 0.3) / 0.34)
   const filled = at > 0.66
-  const paths = invoice.paths[Math.round(useRound() / 10)]!
+  const parts = invoice.drawings[Math.round(useRound() / 10)]!
 
   return (
     <div ref={box} className="mt-12 grid overflow-hidden rounded-[calc(var(--rond)*0.44px)] lg:grid-cols-[1.15fr_1fr]">
@@ -42,17 +43,15 @@ export function SkillScene() {
         </div>
       </div>
       <div aria-hidden className="grid place-items-center p-8" style={{ background: color, color: ink }}>
-        <svg viewBox="-0.100 -0.100 24.200 24.200" className="w-full max-w-[330px] overflow-visible" fill="currentColor">
-          <g stroke="currentColor" strokeWidth="0.04" opacity={filled ? 0.16 : 0.42} className="transition-opacity duration-500">
-            {Array.from({ length: 25 }, (_, i) => <path key={i} d={`M${i} 0V24M0 ${i}H24`} />)}
-          </g>
-          {paths.map(([d, back], i) => (
-            <g key={i} className={`transition-[translate] duration-500 ease-[cubic-bezier(0.3,1.9,0.5,1)] ${filled || back ? "" : "-translate-x-[0.6px]"}`}>
-              <path d={d as string} stroke="currentColor" strokeWidth="0.16" fill="none" pathLength="1" strokeDasharray="1.001" strokeDashoffset={1 - clamp(outline * 1.4 - i * 0.4)} opacity={outline && !filled ? 1 : 0} className="transition-opacity duration-500" />
-              <path d={d as string} fillRule="evenodd" opacity={filled ? (back ? 0.38 : 1) : 0} className="transition-opacity duration-500" style={{ transitionDelay: `${i * 120}ms` }} />
+        <div className="relative w-full max-w-[330px]">
+          <svg viewBox="0 0 24 24" className="w-full overflow-visible" fill="none" stroke="currentColor">
+            <g strokeWidth="0.04" opacity={filled ? 0.16 : 0.42} className="transition-opacity duration-500">
+              {Array.from({ length: 25 }, (_, i) => <path key={i} d={`M${i} 0V24M0 ${i}H24`} />)}
             </g>
-          ))}
-        </svg>
+            {parts.map((part, i) => <path key={i} d={part.d.join("")} strokeWidth="0.16" pathLength="1" strokeDasharray="1.001" strokeDashoffset={1 - clamp(outline * 1.6 - i * 0.15)} opacity={outline && !filled ? 1 : 0} className="transition-opacity duration-500" />)}
+          </svg>
+          <div className={`absolute inset-0 transition-[opacity,scale] duration-500 ease-[cubic-bezier(0.3,1.6,0.5,1)] ${filled ? "" : "scale-[0.96] opacity-0"}`}><LiveIcon parts={parts} /></div>
+        </div>
       </div>
     </div>
   )

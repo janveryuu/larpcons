@@ -2,8 +2,10 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { gzipSync } from "node:zlib"
 import { grow } from "../src/define.ts"
+import { toSvg } from "../src/markup.ts"
 
-const STYLES = ["cut", "duo", "line"]
+
+const STYLES = ["solid", "glass", "cut", "line"]
 const pascal = (s) => s.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("")
 export const componentName = (name) => `${pascal(name)}Icon`
 
@@ -12,7 +14,7 @@ export function pack(icon, drawn) {
   const rest = grow(1.08, 1.08, 12, 12, 480)
   return Object.fromEntries(
     STYLES.map((style) => {
-      const parts = drawn[style].map((p) => {
+      const parts = (style === "glass" ? whole(drawn.whole) : drawn[style]).map((p) => {
         const move = icon.parts.find((q) => q.id === p.id && (!q.only || q.only.includes(style)))?.move
         return { ...p, move }
       })
@@ -20,16 +22,16 @@ export function pack(icon, drawn) {
       const still = parts.every((p) => !p.move)
       return [style, parts.map((p) => {
         const move = p.move ?? (still ? rest : undefined)
-        return move ? [p.d, p.tone === 2 ? 1 : 0, move] : p.tone === 2 ? [p.d, 1] : [p.d]
+        const tone = style === "solid" || style === "glass" ? p.tone - 1 : 0
+        return move ? [p.d, tone, move] : tone ? [p.d, tone] : [p.d]
       })]
     })
   )
 }
 
-export function toSvg(parts, style) {
-  const body = parts.map(([d, isBack]) => `<path d="${d}"${style === "duo" && isBack ? ' opacity=".38"' : ""}/>`).join("")
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">${body}</svg>`
-}
+/** Glass uses whole parts. A dark mark on a bright part turns pale, because glass has no dark. */
+const whole = (parts) => parts.map((p) => ({ ...p, tone: p.tone === 3 && parts.find((q) => q.id === p.in)?.tone === 1 ? 4 : p.tone }))
+export const unpack = (parts, style) => (style === "glass" ? whole(parts) : parts).map((p) => [p.d, style === "solid" || style === "glass" ? p.tone - 1 : 0])
 
 export function emit(icons, baked, root) {
   const gen = join(root, "src/generated")
@@ -45,7 +47,7 @@ export function emit(icons, baked, root) {
       for (const style of STYLES) {
         const dir = join(svg, key, style)
         mkdirSync(dir, { recursive: true })
-        writeFileSync(join(dir, `${icon.name}.svg`), toSvg(data[style], style) + "\n")
+        writeFileSync(join(dir, `${icon.name}.svg`), toSvg(data[style], style, icon.name) + "\n")
       }
     }
     writeFileSync(join(gen, "data", `${icon.name}.ts`),
@@ -64,5 +66,5 @@ export function emit(icons, baked, root) {
   writeFileSync(join(root, "build/meta.json"), JSON.stringify(meta))
   for (const [k, v] of Object.entries(packs)) writeFileSync(join(root, `build/${k}.json`), JSON.stringify(v))
   const sizes = Object.entries(packs.soft).map(([n, d]) => [gzipSync(JSON.stringify(d)).length, n]).sort((a, b) => b[0] - a[0])
-  console.log(`${icons.length} icons, ${icons.length * 9} SVG files. Data per icon (gzip): median ${sizes[sizes.length >> 1][0]} B, largest ${sizes[0].reverse().join(" ")} B`)
+  console.log(`${icons.length} icons, ${icons.length * 12} SVG files. Data per icon (gzip): median ${sizes[sizes.length >> 1][0]} B, largest ${sizes[0].reverse().join(" ")} B`)
 }

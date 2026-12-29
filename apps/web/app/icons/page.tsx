@@ -4,7 +4,7 @@ import { ICONS } from "@/lib/icons"
 
 export const metadata: Metadata = {
   title: "Icons",
-  description: `${ICONS.length} animated icons in three styles. Search, preview and copy as SVG or React.`,
+  description: `${ICONS.length} animated icons in four styles. Search, preview and copy as SVG or React.`,
 }
 
 export default function IconsPage() {

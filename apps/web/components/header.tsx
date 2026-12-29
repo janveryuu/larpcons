@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { useState } from "react"
 import { Dialog } from "@base-ui/react/dialog"
 import { Icon } from "@/components/glyph"
+import { LateLink } from "@/components/late-link"
 import { RoundSlider } from "@/components/round-slider"
 import { nextTheme, switchTheme, useLook } from "@/lib/look"
 import { NAV, SITE } from "@/lib/site"
@@ -34,29 +35,30 @@ function ThemeButton() {
 export function Header() {
   const path = usePathname()
   const [open, setOpen] = useState(false)
-  const [toHome, setToHome] = useState(false)
   const here = (href: string): boolean => path === href || path.startsWith(`${href}/`)
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/88 backdrop-blur-md">
       <div className="wrap flex h-16 items-center gap-2 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-0">
-        {/* The homepage is the heaviest page, so it only loads ahead when someone points at the name. */}
-        <Link href="/" prefetch={toHome ? null : false} onPointerEnter={() => setToHome(true)} onFocus={() => setToHome(true)} className="display mr-auto flex h-11 items-center justify-self-start text-[23px] tracking-[-0.03em] md:mr-0">
+        <LateLink href="/" className="display mr-auto flex h-11 items-center justify-self-start text-[23px] tracking-[-0.03em] md:mr-0">
           {SITE.name.toLowerCase()}
-        </Link>
+        </LateLink>
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex">
-            {NAV.map((item) => (
+            {NAV.map((item) => {
+              const To = item.href === "/skills" ? LateLink : Link
+              return (
               <li key={item.href}>
-                <Link
+                <To
                   href={item.href}
                   aria-current={here(item.href) ? "page" : undefined}
                   className="flex h-11 items-center rounded-control px-3.5 text-[15px] text-muted-foreground transition-colors duration-150 hover:text-foreground aria-[current=page]:text-foreground"
                 >
                   {item.label}
-                </Link>
+                </To>
               </li>
-            ))}
+              )
+            })}
           </ul>
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
@@ -80,10 +82,10 @@ export function Header() {
               </div>
               <nav aria-label="Main" className="wrap flex-1 overflow-y-auto pt-4">
                 {NAV.map((item) => (
-                  <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={here(item.href) ? "page" : undefined} className="display flex items-center justify-between border-b py-4 text-[40px]">
+                  <LateLink key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={here(item.href) ? "page" : undefined} className="display flex items-center justify-between border-b py-4 text-[40px]">
                     {item.label}
                     <Icon name="arrow-right" size={26} className="text-muted-foreground" />
-                  </Link>
+                  </LateLink>
                 ))}
               </nav>
               <div className="wrap border-t py-4">

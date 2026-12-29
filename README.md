@@ -1,11 +1,11 @@
 # Larpcons
 
-Icons, type and motion that share one shape. Free and open source.
+Icons, fonts and motion that share one shape. Free and open source.
 
 ![Larpcons](apps/web/app/opengraph-image.png)
 
-- **Icons**: 125, in Duo, Cut and Line, each drawn sharp, soft and round, each with its own motion.
-- **Type**: Larpcons Display, drawn from zero, and Larpcons Text, adapted from Allo. Both have a roundness axis.
+- **Icons**: 125, in Solid, Glass, Cut and Line, each drawn sharp, soft and round, each with its own motion.
+- **Fonts**: Larpcons Display, drawn from zero, and Larpcons Text, adapted from Allo. Both have a roundness axis.
 - **Motion**: 41 React components you copy into your project.
 - **Skills**: Draw, Motion and Review, for coding agents.
 

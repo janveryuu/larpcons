@@ -1,4 +1,7 @@
 // Generated from packages/geometry by scripts/skills.mjs. Edit it there.
+const ink = (g)=>Object.assign(g, {
+        ink: true
+    });
 const num = (n)=>String(Math.round(n * 1000) / 1000 || 0);
 const lerp = (a, b, t)=>a + (b - a) * t;
 const range = (v, round)=>lerp(v[2] ?? 0, v[3] ?? v[2] ?? 0, round);
@@ -96,20 +99,20 @@ export const box = (x, y, x2, y2, min = 0.3, max = min)=>poly([
         min,
         max
     ]);
-export const stroke = (width, ...v)=>({ round, line })=>[
+export const stroke = (width, ...v)=>ink(({ round, line })=>[
             strokeOutline(v, line ?? width, round)
-        ];
-export const loop = (width, ...v)=>({ round, line })=>[
+        ]);
+export const loop = (width, ...v)=>ink(({ round, line })=>[
             strokeOutline(v, line ?? width, round, true)
-        ];
+        ]);
 const circlePath = (x, y, r)=>`M${num(x - r)} ${num(y)}a${num(r)} ${num(r)} 0 1 0 ${num(2 * r)} 0a${num(r)} ${num(r)} 0 1 0 ${num(-2 * r)} 0Z`;
 export const circle = (x, y, r)=>()=>[
             circlePath(x, y, r)
         ];
-export const ring = (x, y, r, width)=>({ line })=>[
+export const ring = (x, y, r, width)=>ink(({ line })=>[
             circlePath(x, y, r) + circlePath(x, y, r - (line ?? width))
-        ];
-export const arc = (x, y, r, a, b, width)=>({ round, line })=>{
+        ]);
+export const arc = (x, y, r, a, b, width)=>ink(({ round, line })=>{
         const h = (line ?? width) / 2;
         const at = (radius, deg)=>{
             const t = deg * Math.PI / 180;
@@ -120,8 +123,11 @@ export const arc = (x, y, r, a, b, width)=>({ round, line })=>{
         return [
             `M${at(r + h, a)}A${num(r + h)} ${num(r + h)} 0 ${large} 1 ${at(r + h, b)}` + `${cap(b, at(r - h, b))}A${num(r - h)} ${num(r - h)} 0 ${large} 0 ${at(r - h, a)}` + `${cap(a, at(r + h, a))}Z`
         ];
-    };
-export const join = (...g)=>(ctx)=>g.flatMap((f)=>f(ctx));
+    });
+export const join = (...g)=>{
+    const all = (ctx)=>g.flatMap((f)=>f(ctx));
+    return g.every((f)=>f.ink) ? ink(all) : all;
+};
 export const hole = (outer, ...inner)=>(ctx)=>{
         const [first, ...rest] = outer(ctx);
         return [
@@ -138,6 +144,36 @@ export const turn = (deg, cx, cy, v)=>{
             cy + (x - cx) * s + (y - cy) * c,
             ...r
         ]);
+};
+export const oval = (x, y, rx, ry)=>()=>[
+            `M${num(x - rx)} ${num(y)}a${num(rx)} ${num(ry)} 0 1 0 ${num(2 * rx)} 0a${num(rx)} ${num(ry)} 0 1 0 ${num(-2 * rx)} 0Z`
+        ];
+export const path = (...d)=>()=>d;
+export const place = (geo, { turn: deg = 0, scale = 1, x = 0, y = 0, cx = 12, cy = 12 })=>{
+    const t = deg * Math.PI / 180;
+    const c = Math.cos(t) * scale;
+    const s = Math.sin(t) * scale;
+    const step = (px, py)=>`${num(px * c - py * s)} ${num(px * s + py * c)}`;
+    const spot = (px, py)=>{
+        const dx = px - cx, dy = py - cy;
+        return `${num(cx + x + dx * c - dy * s)} ${num(cy + y + dx * s + dy * c)}`;
+    };
+    const moved = (ctx)=>geo(ctx.line ? {
+            ...ctx,
+            line: ctx.line / scale
+        } : ctx).map((d)=>d.replace(/([MLCQAaZ])([^MLCQAaZ]*)/g, (_, op, rest)=>{
+                const n = (rest.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+                if (op === "Z") return "Z";
+                if (op === "A" || op === "a") {
+                    let out = "";
+                    for(let i = 0; i < n.length; i += 7)out += `${op}${num(n[i] * scale)} ${num(n[i + 1] * scale)} ${num(n[i + 2] + deg)} ${n[i + 3]} ${n[i + 4]} ${(op === "A" ? spot : step)(n[i + 5], n[i + 6])}`;
+                    return out;
+                }
+                let out = op;
+                for(let i = 0; i < n.length; i += 2)out += `${i ? " " : ""}${spot(n[i], n[i + 1])}`;
+                return out;
+            }));
+    return geo.ink ? ink(moved) : moved;
 };
 export const rect = (x, y, x2, y2, min = 0.3, max = min)=>[
         [

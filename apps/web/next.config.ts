@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The page was called Type before.
+  redirects: async () => [{ source: "/type", destination: "/fonts", permanent: true }],
   headers: async () => [
     {
       source: "/:path*",

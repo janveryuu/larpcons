@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import { playIcon, type IconPath, type IconVariant } from "@larpcons/react"
+import { useEffect, useId, useRef, type CSSProperties } from "react"
+import { Paint, playIcon, type IconPath, type IconVariant } from "@larpcons/react"
 import ui from "@/lib/generated/ui.json"
 import { useStep, type Step } from "@/lib/look"
 
@@ -13,11 +13,14 @@ type GlyphProps = {
   /** Plays when this element, or the control around it, is pointed at */
   live?: boolean
   title?: string
+  style?: CSSProperties
+  "data-big"?: boolean
 }
 
 /** Draws packed icon data. The site uses it to swap styles and roundness without mounting new components. */
-export function Glyph({ paths, variant = "duo", size = 24, className, live, title }: GlyphProps) {
+export function Glyph({ paths, variant = "solid", size = 24, className, live, title, style, "data-big": big }: GlyphProps) {
   const ref = useRef<SVGSVGElement>(null)
+  const id = useId()
   useEffect(() => {
     const svg = ref.current
     if (!live || !svg) return
@@ -43,19 +46,14 @@ export function Glyph({ paths, variant = "duo", size = 24, className, live, titl
       fill="currentColor"
       overflow="visible"
       data-variant={variant}
+      data-big={big}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
       className={className}
+      style={style}
     >
-      {paths.map(([d, back, move], i) => (
-        <path
-          key={i}
-          d={d}
-          opacity={back && variant === "duo" ? 0.38 : undefined}
-          style={move ? { transformBox: "view-box", transformOrigin: move.origin } : undefined}
-        />
-      ))}
+      <Paint paths={paths} variant={variant} id={id} />
     </svg>
   )
 }

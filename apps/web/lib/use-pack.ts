@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react"
 import type { IconVariant } from "@larpcons/react"
-import softDuo from "@/lib/generated/soft-duo.json"
+import first from "@/lib/generated/soft-solid.json"
 import type { Pack } from "@/lib/icons"
 import type { Step } from "@/lib/look"
 
-const loaded = new Map<string, Pack>([["soft-duo", softDuo as unknown as Pack]])
+const loaded = new Map<string, Pack>([["soft-solid", first as unknown as Pack]])
 
 async function load(key: string): Promise<Pack> {
   const ready = loaded.get(key)
@@ -21,7 +21,7 @@ async function load(key: string): Promise<Pack> {
 /** Keeps showing the last set until the next one has arrived, so a grid never goes blank. */
 export function usePack(step: Step, variant: IconVariant): { pack: Pack; variant: IconVariant; failed: boolean } {
   const key = `${step}-${variant}`
-  const [shown, setShown] = useState({ key: "soft-duo", variant: "duo" as IconVariant, failed: false })
+  const [shown, setShown] = useState({ key: "soft-solid", variant: "solid" as IconVariant, failed: false })
   useEffect(() => {
     let current = true
     load(key).then(

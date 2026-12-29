@@ -15,8 +15,9 @@ export type Ctx = {
   line?: number
 }
 
-/** Even-odd subpaths. Separate entries are united. */
-export type Geo = (ctx: Ctx) => string[]
+/** Even-odd subpaths. Separate entries are united. `ink` marks shapes that are already a stroke. */
+export type Geo = ((ctx: Ctx) => string[]) & { ink?: true }
+const ink = (g: (ctx: Ctx) => string[]): Geo => Object.assign(g, { ink: true as const })
 
 type Pt = [number, number]
 
@@ -96,12 +97,12 @@ export const box = (x: number, y: number, x2: number, y2: number, min = 0.3, max
 /** Open stroke */
 export const stroke =
   (width: number, ...v: Vertex[]): Geo =>
-  ({ round, line }) => [strokeOutline(v, line ?? width, round)]
+  ink(({ round, line }) => [strokeOutline(v, line ?? width, round)])
 
 /** Closed stroke */
 export const loop =
   (width: number, ...v: Vertex[]): Geo =>
-  ({ round, line }) => [strokeOutline(v, line ?? width, round, true)]
+  ink(({ round, line }) => [strokeOutline(v, line ?? width, round, true)])
 
 const circlePath = (x: number, y: number, r: number): string =>
   `M${num(x - r)} ${num(y)}a${num(r)} ${num(r)} 0 1 0 ${num(2 * r)} 0a${num(r)} ${num(r)} 0 1 0 ${num(-2 * r)} 0Z`
@@ -113,12 +114,12 @@ export const circle =
 /** Ring measured from its outer edge */
 export const ring =
   (x: number, y: number, r: number, width: number): Geo =>
-  ({ line }) => [circlePath(x, y, r) + circlePath(x, y, r - (line ?? width))]
+  ink(({ line }) => [circlePath(x, y, r) + circlePath(x, y, r - (line ?? width))])
 
 /** Circular stroke from angle a to b, in degrees clockwise from 3 o'clock */
 export const arc =
   (x: number, y: number, r: number, a: number, b: number, width: number): Geo =>
-  ({ round, line }) => {
+  ink(({ round, line }) => {
     const h = (line ?? width) / 2
     const at = (radius: number, deg: number): string => {
       const t = (deg * Math.PI) / 180
@@ -132,12 +133,14 @@ export const arc =
         `${cap(b, at(r - h, b))}A${num(r - h)} ${num(r - h)} 0 ${large} 0 ${at(r - h, a)}` +
         `${cap(a, at(r + h, a))}Z`,
     ]
-  }
+  })
 
 /** Unites shapes */
 export const join =
-  (...g: Geo[]): Geo =>
-  (ctx) => g.flatMap((f) => f(ctx))
+  (...g: Geo[]): Geo => {
+    const all = (ctx: Ctx): string[] => g.flatMap((f) => f(ctx))
+    return g.every((f) => f.ink) ? ink(all) : all
+  }
 
 /** Cuts a hole. The hole must sit fully inside the first shape. */
 export const hole =
@@ -157,6 +160,43 @@ export const turn = (deg: number, cx: number, cy: number, v: Vertex[]): Vertex[]
     cy + (x - cx) * s + (y - cy) * c,
     ...r,
   ]) as Vertex[]
+}
+
+/** Ellipse */
+export const oval =
+  (x: number, y: number, rx: number, ry: number): Geo =>
+  () => [`M${num(x - rx)} ${num(y)}a${num(rx)} ${num(ry)} 0 1 0 ${num(2 * rx)} 0a${num(rx)} ${num(ry)} 0 1 0 ${num(-2 * rx)} 0Z`]
+
+/** A finished path, for the rare curve points cannot describe */
+export const path = (...d: string[]): Geo => () => d
+
+/** Turns, scales and moves a finished shape around a centre, so tilted things can be drawn upright. */
+export const place = (geo: Geo, { turn: deg = 0, scale = 1, x = 0, y = 0, cx = 12, cy = 12 }: { turn?: number; scale?: number; x?: number; y?: number; cx?: number; cy?: number }): Geo => {
+  const t = (deg * Math.PI) / 180
+  const c = Math.cos(t) * scale
+  const s = Math.sin(t) * scale
+  const step = (px: number, py: number): string => `${num(px * c - py * s)} ${num(px * s + py * c)}`
+  const spot = (px: number, py: number): string => {
+    const dx = px - cx, dy = py - cy
+    return `${num(cx + x + dx * c - dy * s)} ${num(cy + y + dx * s + dy * c)}`
+  }
+  const moved = (ctx: Ctx): string[] =>
+    geo(ctx.line ? { ...ctx, line: ctx.line / scale } : ctx).map((d) =>
+      d.replace(/([MLCQAaZ])([^MLCQAaZ]*)/g, (_, op: string, rest: string) => {
+        const n = (rest.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number)
+        if (op === "Z") return "Z"
+        if (op === "A" || op === "a") {
+          let out = ""
+          for (let i = 0; i < n.length; i += 7)
+            out += `${op}${num(n[i]! * scale)} ${num(n[i + 1]! * scale)} ${num(n[i + 2]! + deg)} ${n[i + 3]} ${n[i + 4]} ${(op === "A" ? spot : step)(n[i + 5]!, n[i + 6]!)}`
+          return out
+        }
+        let out = op
+        for (let i = 0; i < n.length; i += 2) out += `${i ? " " : ""}${spot(n[i]!, n[i + 1]!)}`
+        return out
+      })
+    )
+  return geo.ink ? ink(moved) : moved
 }
 
 export const rect = (x: number, y: number, x2: number, y2: number, min = 0.3, max = min): Vertex[] => [

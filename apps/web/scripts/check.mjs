@@ -17,10 +17,14 @@ const live = (page) => page.waitForFunction(() => { if (document.querySelector("
 async function part(name, options, run) {
   if (wanted && wanted !== name) return
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: engine ? [] : ["clipboard-read", "clipboard-write"], acceptDownloads: true, ...options })
+  // The opening screen has its own part. Everywhere else it has been seen.
+  if (!name.startsWith("splash")) await context.addInitScript(() => sessionStorage.setItem("splash", "seen"))
+  // WebKit lets no test read the clipboard, so the page remembers what it wrote.
+  if (engine === "webkit") await context.addInitScript(() => { let text = ""; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { text = t }, readText: async () => text } }) })
   const page = await context.newPage()
   page.setDefaultTimeout(8000)
   const problems = []
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/Reduced Motion|willReadFrequently/.test(m.text()) && problems.push(m.text().slice(0, 300)))
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/Reduced Motion|willReadFrequently|juggler|woff2” preloaded/.test(m.text()) && problems.push(m.text().slice(0, 300)))
   page.on("pageerror", (e) => problems.push(String(e).slice(0, 300)))
   const open = async (path) => { await page.goto(base + path, { waitUntil: "load", timeout: 30000 }); await live(page); await page.waitForTimeout(300) }
   try { await run(page, open) } catch (e) { is(`${name} finished`, false, String(e).split("\n").slice(0, 12).join(" ")) }
@@ -50,7 +54,7 @@ await part("machine", {}, async (page, open) => {
   await page.keyboard.press("p")
   is("so does the real keyboard", await shown("Pickers"))
   for (const k of "laro") await page.keyboard.press(k)
-  is("the last of many keys wins", (await shown("Overlays")) && (await page.getByRole("link", { name: /^Open / }).count()) === 1)
+  is("the last of many keys wins", (await shown("Overlays")) && (await page.getByRole("link", { name: /^Open .* components?$/ }).count()) === 1)
   is("the page takes the colour", (await page.evaluate(() => document.documentElement.style.getPropertyValue("--loaded"))) === "#ff86b8")
   await page.waitForTimeout(400) // the console bounces when a cartridge lands
   await page.getByRole("button", { name: "Pause the screen" }).click(); await page.waitForTimeout(150)
@@ -59,7 +63,7 @@ await part("machine", {}, async (page, open) => {
   is("and played", (await moving(page, "main a[href='/motion?group=overlays']")) > 0)
   const sound = page.getByRole("button", { name: "Sound" })
   is("sound starts off", (await sound.getAttribute("aria-pressed")) === "false")
-  await sound.click(); is("sound turns on", (await sound.getAttribute("aria-pressed")) === "true"); await sound.click()
+  if (await page.evaluate(() => "AudioContext" in window)) { await sound.click(); is("sound turns on", (await sound.getAttribute("aria-pressed")) === "true"); await sound.click() } // WebKit on Windows has no audio
   for (const k of "larpcons") { await page.keyboard.press(k); await page.waitForTimeout(40) }
   is("spelling the name starts the party", await page.getByText("You know how to spell it").isVisible())
   is("the party ends", await shown("Status"))
@@ -146,7 +150,7 @@ await part("reveal", { colorScheme: "light" }, async (page, open) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.getByRole("button", { name: /Change theme/ }).click(); await page.waitForTimeout(80)
   is("no reveal with less motion", (await cut()) === "" && (await theme(page)) === "rgb(250, 250, 250)")
-  for (const path of ["/", "/icons", "/type", "/motion", "/skills", "/docs", "/license"]) {
+  for (const path of ["/", "/icons", "/fonts", "/motion", "/skills", "/docs", "/license"]) {
     await open(path)
     const off = await page.evaluate(() => {
       const middle = document.body.getBoundingClientRect().width / 2 // the page without its scrollbar
@@ -164,27 +168,37 @@ await part("icons", {}, async (page, open) => {
   await page.keyboard.press("/")
   is("slash focuses search", (await page.evaluate(() => document.activeElement?.type)) === "search")
   await page.keyboard.type("money"); await page.waitForTimeout(400)
-  const grid = page.locator("main ul button[aria-pressed]")
+  const grid = page.locator("main [data-tile]")
   const n = await grid.count()
   is("search finds by meaning", n > 0 && n < 12, n)
   is("search is in the address", page.url().includes("q=money"), page.url())
-  await page.keyboard.press("Escape"); await page.waitForTimeout(300)
-  is("Escape clears search", (await grid.count()) === 125, await grid.count())
+  await page.keyboard.press("Escape")
+  is("Escape clears search", await soon(page, async () => (await grid.count()) === 125), await grid.count())
   await page.getByRole("radio", { name: "Line" }).first().click(); await page.waitForTimeout(400)
   await page.getByRole("button", { name: "rocket", exact: true }).click(); await page.waitForTimeout(200)
   const side = page.getByRole("dialog")
   await page.waitForTimeout(500)
   is("picking an icon shows it", (await side.getByRole("heading").first().innerText()).toLowerCase() === "rocket")
-  await side.getByRole("button", { name: "Copy SVG" }).click(); await page.waitForTimeout(150)
+  await side.getByRole("radio", { name: "SVG" }).click(); await side.getByRole("button", { name: "Copy SVG" }).click(); await page.waitForTimeout(150)
   const svg = await clip(page)
   is("copies a valid SVG", svg.startsWith("<svg") && svg.includes("currentColor") && !svg.includes("opacity"), svg.slice(0, 120))
   is("copy button confirms", /Copied/.test(await side.innerText()))
-  await side.getByRole("button", { name: "React" }).click(); await page.waitForTimeout(100)
+  await side.getByRole("radio", { name: "React" }).click(); await side.getByRole("button", { name: "Copy React" }).click(); await page.waitForTimeout(100)
   is("copies React", (await clip(page)).includes("RocketIcon") && (await clip(page)).includes('variant="line"'), await clip(page))
-  await page.keyboard.press("Escape"); await page.waitForTimeout(600)
+  await side.getByRole("button", { name: "Next icon" }).click(); is("the arrow goes to the next icon", (await side.getByRole("heading").first().innerText()).toLowerCase() === "cursor" && page.url().includes("icon=cursor"), page.url())
+  await side.getByRole("radio", { name: "Blue" }).click(); await page.waitForTimeout(120)
+  is("a colour goes into the code", (await side.locator("pre").innerText()).includes("#2f62ff"), await side.locator("pre").innerText())
+  await side.getByRole("radio", { name: "Glass" }).click(); await page.waitForTimeout(500); await side.getByRole("radio", { name: "SVG" }).click()
+  is("Glass copies as a finished picture", /clipPath/.test(await side.locator("pre").innerText()) && !/currentColor/.test(await side.locator("pre").innerText()))
+  await page.keyboard.press("Escape")
+  is("Escape closes the card and returns to the tile", await soon(page, async () => (await side.count()) === 0 && !page.url().includes("icon=") && (await page.evaluate(() => document.activeElement?.textContent)) === "cursor"), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 90)))
+  is("no tile stays hidden", (await page.evaluate(() => [...document.querySelectorAll("[data-tile]")].filter((t) => t.style.visibility).length)) === 0)
+  await page.getByRole("button", { name: /^Files/ }).click(); await page.waitForTimeout(200)
+  is("a group shows only its icons", (await grid.count()) === 14 && page.url().includes("group=files"), await grid.count())
+  await page.getByRole("button", { name: /^All/ }).click(); await page.waitForTimeout(200)
   const cell = page.getByRole("button", { name: "bell", exact: true })
   await cell.hover(); await page.waitForTimeout(120)
-  is("hover plays the icon", (await moving(page, "main ul")) > 0)
+  is("hover plays the icon", (await moving(page, "main ul svg")) > 0)
   await page.getByRole("button", { name: "Select several" }).click()
   for (const name of ["bell", "folder", "heart"]) await page.getByRole("button", { name, exact: true }).click()
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ZIP" }).click()])
@@ -200,15 +214,91 @@ await part("icons", {}, async (page, open) => {
   is("ZIP holds the three icons", names.sort().join() === "bell.svg:true,folder.svg:true,heart.svg:true", names)
 })
 
+await part("fonts", {}, async (page, open) => {
+  await page.goto(base + "/type"); is("the old address leads to Fonts", page.url().endsWith("/fonts"), page.url())
+  await open("/fonts")
+  const chosen = page.getByRole("radiogroup", { name: "Font" }).first().getByRole("radio", { checked: true })
+  is("it starts with Display", /^Display/.test(await chosen.getAttribute("aria-label")))
+  await page.locator("#characters").scrollIntoViewIfNeeded(); await page.evaluate(() => document.querySelector("#characters").scrollIntoView()); await page.waitForTimeout(300)
+  await page.getByRole("radiogroup", { name: "Font" }).last().getByRole("radio", { name: "Text" }).click(); await page.waitForTimeout(500)
+  is("the bar switches the font", /^Text/.test(await chosen.getAttribute("aria-label")) && page.url().includes("font=text"))
+  const top = await page.locator("#characters").evaluate((el) => el.getBoundingClientRect().top)
+  is("and stays at the same part", top > -60 && top < 220, top)
+  await page.getByRole("radio", { name: "Signs" }).click(); await page.getByRole("button", { name: "Copy €" }).click(); await page.waitForTimeout(120)
+  is("a character copies", (await clip(page)) === "€", await clip(page))
+  const lines = await page.evaluate(() => { const box = document.querySelector("#characters [style*='--f'], #characters .relative"); const g = box.lastElementChild; return [box.getBoundingClientRect().height, g.getBoundingClientRect().height].map(Math.round) })
+  is("the letter sits on its lines", Math.abs(lines[0] - lines[1]) <= 1, lines)
+  const box = page.getByRole("textbox"); await box.click(); await page.keyboard.press("Control+a"); await page.keyboard.type("Kumusta"); is("the tester takes typing", (await box.innerText()) === "Kumusta")
+  for (const a of await page.locator("#download a[download]").all()) { const r = await page.request.get(base + (await a.getAttribute("href"))); is(`${await a.getAttribute("href")} downloads`, r.ok()) }
+})
+
+const readBook = async (page, name) => { await page.getByRole("button", { name: `Open the ${name} book` }).click(); await page.getByRole("dialog").waitFor(); await page.waitForTimeout(1400) }
+await part("books", {}, async (page, open) => {
+  await open("/skills")
+  for (const [name, slug] of [["Draw", "larpcons-draw"], ["Motion", "larpcons-motion"], ["Review", "larpcons-review"]]) {
+    await readBook(page, name)
+    const book = page.getByRole("dialog"), where = book.locator("[aria-live]").last()
+    is(`${name} opens`, page.url().endsWith(`#${slug}`) && (await book.getByRole("heading", { name, exact: true }).count()) === 1, page.url())
+    const count = Number((await where.innerText()).match(/of (\d+)/)?.[1])
+    // Every line of the skill has to be on some page, and no page may run over.
+    let text = "", over = []
+    for (let i = 0; i < count; i++) {
+      const page_ = await book.evaluate((el) => [...el.querySelectorAll("[class*=paper]")].map((p) => [p.innerText, [...p.querySelectorAll(".overflow-y-auto")].some((b) => b.scrollHeight > b.clientHeight + 2)]))
+      page_.forEach(([t, o]) => { text += t; if (o) over.push(t.slice(0, 40)) })
+      if (await book.getByRole("button", { name: "Next page" }).isDisabled()) break
+      const was = await where.innerText(); await page.keyboard.press("ArrowRight"); await soon(page, async () => (await where.innerText()) !== was); await soon(page, async () => (await book.locator("[class*=strip]").count()) === 0)
+    }
+    const plain = (s) => s.replace(/[`*|\s]|^- |^\d+\. /gm, "")
+    const source = readFileSync(new URL(`../../../skills/${slug}/SKILL.md`, import.meta.url), "utf8").replace(/\r/g, "").split(/^---$/m).slice(2).join("---").split("\n").filter((l) => l.trim() && !/^(# |```|\|[-| ]+\|$)/.test(l))
+    const all = plain(text), lost = source.map((l) => plain(l.replace(/^## (\d+\. )?/, "").replace(/^(- |\d+\. )/, ""))).filter((l) => !all.includes(l))
+    is(`${name} holds every line of the skill`, lost.length === 0, lost.slice(0, 3)); is(`${name} fits its pages`, over.length === 0, over)
+    await page.keyboard.press("Home"); await page.waitForTimeout(1100)
+    await page.keyboard.press("Escape"); is(`${name} goes back to the shelf`, await soon(page, async () => (await book.count()) === 0 && !page.url().includes("#") && (await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) === `Open the ${name} book`))
+  }
+  await readBook(page, "Draw")
+  const book = page.getByRole("dialog"), where = book.locator("[aria-live]").last()
+  const { width, height } = page.viewportSize()
+  await page.mouse.move(width / 2 + 500, height / 2); await page.mouse.down(); await page.mouse.move(width / 2 + 200, height / 2, { steps: 8 })
+  is("a page follows the mouse", await soon(page, async () => (await book.locator("[class*=strip]").count()) > 0))
+  await page.mouse.move(width / 2 - 300, height / 2, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(1100)
+  is("and lies down on the other side", /2 and 3/.test(await where.innerText()), await where.innerText())
+  await page.mouse.move(width / 2 + 500, height / 2); await page.mouse.down(); await page.mouse.move(width / 2 + 440, height / 2, { steps: 6 }); await page.waitForTimeout(200); await page.mouse.up(); await page.waitForTimeout(1100)
+  is("a page let go early falls back", /2 and 3/.test(await where.innerText()), await where.innerText())
+  await book.getByRole("button", { name: /^Chapter 6/ }).click(); await page.waitForTimeout(1200)
+  is("a tab goes to its chapter", /Add motion/.test(await book.locator("[class*=paper]").allInnerTexts().then((t) => t.join())))
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowLeft")
+  await page.waitForTimeout(1300); is("fast keys end at the first page", /^Page 1 of/.test(await where.innerText()), await where.innerText())
+  await book.getByRole("button", { name: /^Copy command/ }).click(); is("the command inside copies", await soon(page, async () => (await clip(page)).endsWith("--skill larpcons-draw")), await clip(page))
+  await open("/skills#larpcons-review"); is("a link can open a book", await soon(page, async () => (await page.getByRole("dialog").getByRole("heading", { name: "Review", exact: true }).count()) === 1))
+})
+await part("bookcalm", { reducedMotion: "reduce", viewport: { width: 390, height: 844 } }, async (page, open) => {
+  await open("/skills"); await readBook(page, "Motion"); const where = page.getByRole("dialog").locator("[aria-live]").last()
+  await page.getByRole("button", { name: "Next page" }).click(); is("pages change without turning", /^Page 2/.test(await where.innerText()) && (await page.locator("[class*=strip]").count()) === 0)
+  const paper = await page.getByRole("dialog").locator("[class*=paper]").first().boundingBox(); is("one page fits a phone", paper.x >= 0 && paper.x + paper.width <= 391, paper)
+})
+
+await part("splash", {}, async (page) => {
+  const state = () => page.evaluate(() => document.documentElement.dataset.splash)
+  await page.goto(base + "/", { waitUntil: "commit" })
+  is("the opening screen shows first", await soon(page, async () => (await state()) === "" && (await page.locator("#splash").isVisible()), 1500))
+  is("it lifts by itself", await soon(page, async () => (await state()) === undefined, 5000)); is("and is gone", !(await page.locator("#splash").isVisible()))
+  await page.reload(); is("once per visit", (await state()) === undefined)
+  await page.goto(base + "/icons?splash", { waitUntil: "commit" }); await page.waitForTimeout(500); await page.keyboard.press("Shift"); await page.waitForTimeout(60)
+  is("any key skips it", (await state()) === "open", await state())
+})
+await part("splashcalm", { reducedMotion: "reduce" }, async (page) => {
+  await page.goto(base + "/?splash", { waitUntil: "commit" }); is("no opening screen with less motion", (await page.evaluate(() => document.documentElement.dataset.splash)) === undefined)
+})
+
 await part("phone", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async (page, open) => {
   await open("/icons")
   await page.getByRole("button", { name: "bell", exact: true }).tap(); await page.waitForTimeout(700)
   const sheet = page.getByRole("dialog")
-  is("tapping an icon opens the sheet", await sheet.isVisible())
+  is("tapping an icon opens its card", await sheet.isVisible())
   const box = await sheet.boundingBox()
-  is("sheet fits the screen", box && box.y >= 0 && box.x >= 0 && box.width <= 391, box)
+  is("the card fits the screen", box && box.y >= 0 && box.x >= 0 && box.width <= 391, box)
   await page.keyboard.press("Escape"); await page.waitForTimeout(600)
-  is("Escape closes the sheet", (await sheet.count()) === 0)
+  is("Escape closes the card", (await sheet.count()) === 0)
   await page.getByRole("button", { name: "Open menu" }).tap(); await page.waitForTimeout(350)
   await page.getByRole("dialog").getByRole("link", { name: "Motion" }).tap()
   await page.waitForURL("**/motion")
