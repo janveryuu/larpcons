@@ -6,7 +6,7 @@ Icons, type and motion that share one shape. Free and open source.
 
 - **Icons**: 125, in Duo, Cut and Line, each drawn sharp, soft and round, each with its own motion.
 - **Type**: Larpcons Display, drawn from zero, and Larpcons Text, adapted from Allo. Both have a roundness axis.
-- **Motion**: 48 React components you copy into your project.
+- **Motion**: 51 React components you copy into your project.
 - **Skills**: Draw, Motion and Review, for coding agents.
 
 ```bash

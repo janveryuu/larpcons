@@ -107,6 +107,8 @@ function Card({ card, offset, onPick, onSwipe, width }: CardProps) {
 
 type FoilCardsProps = {
   cards: FoilCard[]
+  /** The card in front. Leave it out and the stack keeps it */
+  index?: number
   defaultIndex?: number
   onIndexChange?: (index: number) => void
   /** Width of one card in pixels */
@@ -116,8 +118,9 @@ type FoilCardsProps = {
 }
 
 /** Numbers printed on metal foil. The light follows your pointer, and the next card is one swipe away. */
-export function FoilCards({ cards, defaultIndex = 0, onIndexChange, width = 196, label = "Cards", className = "" }: FoilCardsProps) {
-  const [index, setIndex] = useState(defaultIndex)
+export function FoilCards({ cards, index: given, defaultIndex = 0, onIndexChange, width = 196, label = "Cards", className = "" }: FoilCardsProps) {
+  const [own, setIndex] = useState(defaultIndex)
+  const index = given ?? own
   const go = (next: number): void => {
     const to = (next + cards.length) % cards.length
     setIndex(to)

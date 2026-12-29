@@ -11,8 +11,8 @@ const is = (name, ok, got = "") => {
   if (!ok) failed++
   console.log(`${ok ? " ok  " : "FAIL "} ${name}${ok || got === "" ? "" : `: ${JSON.stringify(got)}`}`)
 }
-/** A page answers the keyboard once React has taken over all its buttons. Demos arrive in their own files, so the last one counts. */
-const live = (page) => page.waitForFunction(() => { const all = [...document.querySelectorAll("main button")]; if (!all.length) all.push(document.querySelector("header button")); return all.every((el) => el && Object.keys(el).some((k) => k.startsWith("__reactProps"))) })
+/** A page answers the keyboard once React has taken over all its buttons. Demos arrive in their own files, so the last one counts, and one still streaming in has no buttons to count yet. */
+const live = (page) => page.waitForFunction(() => { if (document.querySelector("main template[id^='B:'], [hidden][id^='S:']")) return false; const all = [...document.querySelectorAll("main button")]; if (!all.length) all.push(document.querySelector("header button")); return all.every((el) => el && Object.keys(el).some((k) => k.startsWith("__reactProps"))) })
 async function part(name, options, run) {
   if (wanted && wanted !== name) return
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], acceptDownloads: true, ...options })
@@ -34,6 +34,11 @@ const moving = (page, selector) => page.evaluate((s) => [...document.querySelect
 /** Scrolls like a wheel does, so scroll animations see every step. */
 const glide = async (page, to, steps = 12) => { const from = await page.evaluate(() => scrollY); for (let i = 1; i <= steps; i++) { await page.evaluate((y) => scrollTo(0, y), from + ((to - from) * i) / steps); await page.waitForTimeout(30) } await page.waitForTimeout(200) }
 
+/** Waits until something is true, so slow machines do not fail. */
+const soon = async (page, test, ms = 5000) => {
+  for (const end = Date.now() + ms; Date.now() < end; ) { if (await test().catch(() => false)) return true; await page.waitForTimeout(60) }
+  return false
+}
 await part("machine", {}, async (page, open) => {
   await open("/")
   const screen = (name) => page.getByRole("link", { name: new RegExp(`^Open ${name}`) })
@@ -205,8 +210,8 @@ await part("phone", { viewport: { width: 390, height: 844 }, hasTouch: true, isM
   is("Escape closes the sheet", (await sheet.count()) === 0)
   await page.getByRole("button", { name: "Open menu" }).tap(); await page.waitForTimeout(350)
   await page.getByRole("dialog").getByRole("link", { name: "Motion" }).tap()
-  await page.waitForURL("**/motion"); await page.waitForTimeout(500)
-  is("menu goes to the page and closes", (await page.getByRole("dialog").count()) === 0)
+  await page.waitForURL("**/motion")
+  is("menu goes to the page and closes", await soon(page, async () => (await page.getByRole("dialog").count()) === 0))
 })
 
 await part("motion", {}, async (page, open) => {
@@ -283,12 +288,36 @@ const drag = async (page, target, dx, dy, steps = 10) => {
 const sweep = async (page, x, y, toX, toY, steps = 10) => {
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(toX, toY, { steps }); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(120)
 }
-/** Waits until something is true, so slow machines do not fail. */
-const soon = async (page, test, ms = 5000) => {
-  for (const end = Date.now() + ms; Date.now() < end; ) { if (await test().catch(() => false)) return true; await page.waitForTimeout(60) }
-  return false
-}
 const OBJECTS = {
+  "send-money": async (page, is, main) => {
+    const send = main.getByRole("button", { name: /Hold to send|Keep holding/ }), again = main.getByRole("button", { name: "Send again" })
+    const box = await send.boundingBox(), press = async (ms) => { await page.mouse.move(box.x + 60, box.y + 24); await page.mouse.down(); await page.waitForTimeout(ms); await page.mouse.up() }
+    await press(350); await page.waitForTimeout(1500); is("letting go early sends nothing", (await again.count()) === 0)
+    await press(1900); is("a full hold sends", await soon(page, () => again.isVisible())); is("and leaves a receipt", await soon(page, () => main.getByText("LP 7731 04", { exact: true }).first().isVisible()))
+    await again.click(); is("it can start over", await soon(page, () => main.getByRole("button", { name: "Hold to send" }).isVisible())); await page.waitForTimeout(400)
+    await send.focus(); await page.keyboard.down("Enter"); await page.waitForTimeout(1900); await page.keyboard.up("Enter"); is("holding Enter sends too", await soon(page, () => again.isVisible()))
+    await again.click(); await page.waitForTimeout(500); await main.getByRole("button", { name: "Hold to send" }).evaluate((el) => el.click()); is("a screen reader press runs the whole hold", await soon(page, () => again.isVisible()))
+  },
+  "daylight-clock": async (page, is, main) => {
+    const dial = main.getByRole("slider", { name: "Time" }), says = () => dial.getAttribute("aria-valuetext"), at = async () => Number(await dial.getAttribute("aria-valuenow"))
+    is("starts in Manila", await soon(page, async () => (await says()).endsWith("in Manila")), await says())
+    const right = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(new Date()).replace(/\s/g, " "); is("shows the real time", await soon(page, async () => { const [, h, m] = right.match(/(\d+):(\d+)/), [, a, b] = (await says()).match(/(\d+):(\d+)/); return a === h && Math.abs(b - m) <= 1 }), [right, await says()])
+    await main.getByRole("button", { name: /New York/ }).click(); is("a city turns the dial", await soon(page, async () => (await says()).endsWith("in New York")))
+    await dial.focus(); const was = await at(); await page.keyboard.press("PageUp"); is("Page Up is one hour", [60, 61].includes(((await at()) - was + 1440) % 1440), (await at()) - was)
+    await page.keyboard.press("Home"); is("Home is now", (await main.getByRole("button", { name: "Back to now" }).count()) === 0)
+    await page.waitForTimeout(1200); const b = await dial.boundingBox(), r = b.width * 0.3, x = b.x + b.width / 2, y = b.y + b.height / 2, from = await at()
+    await page.mouse.move(x, y - r); await page.mouse.down(); for (let i = 1; i <= 12; i++) await page.mouse.move(x + Math.sin((i / 12) * Math.PI / 2) * r, y - Math.cos((i / 12) * Math.PI / 2) * r); await page.mouse.up()
+    const moved = ((await at()) - from + 1440) % 1440; is("a quarter turn is three hours", Math.abs(moved - 180) <= 9, moved)
+  },
+  "storage-tank": async (page, is, main) => {
+    const glass = main.locator("canvas"), look = () => glass.evaluate((c) => c.toDataURL()), calm = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)
+    const rest = await look(), box = await glass.boundingBox(); is("rests when nobody touches it", await soon(page, async () => { const a = await look(); await page.waitForTimeout(150); return a === (await look()) }, 8000))
+    for (let i = 0; i < 12; i++) await page.mouse.move(box.x + 20 + (i % 6) * 14, box.y + 90 + (i % 3) * 30)
+    if (!calm) is("stirring moves the liquid", await soon(page, async () => (await look()) !== rest))
+    await main.getByRole("button", { name: "Empty Bin" }).click(); is("emptying gives space back", await soon(page, () => main.getByText("70.8", { exact: true }).isVisible()))
+    await main.getByRole("button", { name: "Put it back" }).click(); is("and it can be undone", await soon(page, () => main.getByText("88.0", { exact: true }).isVisible()))
+    await main.getByRole("button", { name: /^System/ }).click(); is("what is needed cannot be emptied", await main.getByRole("button", { name: "Needed to run" }).isDisabled())
+  },
   "foil-cards": async (page, is, main) => {
     const front = () => main.locator("[aria-current=true]").innerText()
     is("starts on the middle card", (await front()).includes("Page speed"))
@@ -564,7 +593,7 @@ await part("wall", {}, async (page, open) => {
   await open("/motion?group=pickers")
   const cells = page.locator("main ul > li:has(a[href^='/motion/'])")
   is("a group can be linked to", (await soon(page, async () => (await cells.count()) < 15)), await cells.count())
-  await page.getByRole("button", { name: "All", exact: true }).click(); is("All shows 48", (await cells.count()) === 48, await cells.count())
+  await page.getByRole("button", { name: "All", exact: true }).click(); is("All shows 51", (await cells.count()) === 51, await cells.count())
   for (const width of [1440, 1024, 768]) {
     await page.setViewportSize({ width, height: 900 }); await page.waitForTimeout(250)
     const faults = await cells.evaluateAll((all) => { const r = all.map((c) => c.getBoundingClientRect()), hit = r.filter((a, i) => r.some((b, k) => k > i && a.x < b.right - 1 && b.x < a.right - 1 && a.y < b.bottom - 1 && b.y < a.bottom - 1)).length; const ends = [...new Set(r.map((a) => Math.round(a.x)))].map((x) => Math.round(Math.max(...r.filter((a) => Math.round(a.x) === x).map((a) => a.bottom)))); return { hit, ends } })
@@ -572,8 +601,21 @@ await part("wall", {}, async (page, open) => {
   }
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.getByRole("searchbox").fill("wait"); await page.waitForTimeout(200); is("search finds the hourglass", await page.getByRole("link", { name: /Hourglass/ }).isVisible())
-  await page.getByRole("searchbox").fill("zzz"); await page.getByRole("button", { name: "Show all 48" }).click(); is("empty search offers a way back", (await cells.count()) === 48)
+  await page.getByRole("searchbox").fill("zzz"); await page.getByRole("button", { name: "Show all 51" }).click(); is("empty search offers a way back", (await cells.count()) === 51)
   for (let y = 0; y < 14; y++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(120) }
+})
+
+// The library page plays by itself, and stops for the person using it.
+const front = (page) => page.locator("[aria-label=Today] [aria-current=true]").innerText()
+await part("play", { viewport: { width: 1440, height: 1500 } }, async (page, open) => {
+  await open("/motion"); await page.mouse.move(700, 120)
+  const first = await front(page); is("cells play by themselves", await soon(page, async () => (await front(page)) !== first, 8000))
+  await page.getByRole("button", { name: "Pause" }).click(); const held = await front(page); await page.waitForTimeout(3500); is("Pause stops them", (await front(page)) === held)
+  await page.getByRole("button", { name: "Play", exact: true }).click(); is("Play starts them again", await soon(page, async () => (await front(page)) !== held, 8000))
+  await page.locator("[aria-label=Today]").hover(); const mine = await front(page); await page.waitForTimeout(3500); is("a cell waits while you point at it", (await front(page)) === mine)
+})
+await part("playcalm", { reducedMotion: "reduce", viewport: { width: 1440, height: 1500 } }, async (page, open) => {
+  await open("/motion"); const first = await front(page); await page.waitForTimeout(4500); is("nothing plays with less motion", (await front(page)) === first)
 })
 
 await browser.close()

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { motion, useReducedMotion } from "motion/react"
 
 export type BillfoldCard = {
@@ -15,13 +15,43 @@ export type BillfoldCard = {
 }
 
 const svg = (filter: string, size: number): string =>
-  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><filter id="a" x="0" y="0" width="100%" height="100%">${filter}</filter><rect width="100%" height="100%" filter="url(#a)"/></svg>`)}")`
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><filter id="a" x="0" y="0" width="100%" height="100%">${filter}</filter><rect width="100%" height="100%" filter="url(#a)"/></svg>`)}`
 const light = (scale: number, height: number): string => `<feDiffuseLighting surfaceScale="${scale}" lighting-color="#fff" diffuseConstant="1.15"><feDistantLight azimuth="235" elevation="${height}"/></feDiffuseLighting>`
 // Drawn by the browser, so there is no picture to download.
 const MATERIALS = {
   leather: { grain: svg(`<feTurbulence type="turbulence" baseFrequency=".16 .2" numOctaves="3" seed="8" stitchTiles="stitch"/>${light(1.1, 58)}`, 220), stitch: true },
   canvas: { grain: `repeating-linear-gradient(0deg, #0003 0 1px, #fff2 1px 2px, #0000 2px 4px), repeating-linear-gradient(90deg, #0003 0 1px, #fff2 1px 2px, #0000 2px 4px)`, stitch: true },
   aluminium: { grain: svg(`<feTurbulence type="fractalNoise" baseFrequency=".004 .9" numOctaves="2" seed="3" stitchTiles="stitch"/>${light(0.9, 60)}`, 260), stitch: false },
+}
+
+// The grain is slow to work out, so it is drawn once and kept as a picture for every wallet on the page.
+const kept = new Map<string, string>()
+const waiting = new Set<() => void>()
+function bake(art: string): void {
+  if (kept.has(art)) return
+  kept.set(art, "none")
+  const image = new Image()
+  image.onload = () => {
+    const canvas = document.createElement("canvas")
+    canvas.width = image.width
+    canvas.height = image.height
+    canvas.getContext("2d")!.drawImage(image, 0, 0)
+    canvas.toBlob((blob) => {
+      if (!blob) return
+      kept.set(art, `url("${URL.createObjectURL(blob)}")`)
+      waiting.forEach((tell) => tell())
+    })
+  }
+  image.src = art
+}
+const listen = (tell: () => void): (() => void) => {
+  waiting.add(tell)
+  return () => waiting.delete(tell)
+}
+function useGrain(art: string): string {
+  const drawn = art.startsWith("data:")
+  useEffect(() => { if (drawn) bake(art) }, [art, drawn])
+  return useSyncExternalStore(listen, () => (drawn ? (kept.get(art) ?? "none") : art), () => (drawn ? "none" : art))
 }
 const [W, H] = [244, 154]
 const REST = [34, 18, 2]
@@ -37,7 +67,8 @@ type BillfoldProps = {
 }
 
 function Hide({ material, color, className = "", thread = true, dark = 0 }: { material: keyof typeof MATERIALS; color: string; className?: string; thread?: boolean; dark?: number }) {
-  const { grain, stitch } = MATERIALS[material]
+  const { grain: art, stitch } = MATERIALS[material]
+  const grain = useGrain(art)
   return (
     <span aria-hidden className={`absolute inset-0 overflow-hidden rounded-[inherit] ${className}`} style={{ background: `color-mix(in srgb, ${color} ${100 - dark}%, #000)` }}>
       <span className="absolute inset-0 opacity-75 mix-blend-multiply" style={{ backgroundImage: grain }} />

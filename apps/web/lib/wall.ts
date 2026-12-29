@@ -1,6 +1,7 @@
 /** Order and height of every cell on the library page. The height fits the object, so no two rows line up. */
 export const WALL: [slug: string, height: number][] = [
-  ["billfold", 540], ["foil-cards", 400], ["window-weather", 560],
+  ["send-money", 540], ["daylight-clock", 560], ["storage-tank", 460],
+  ["foil-cards", 400], ["billfold", 540], ["window-weather", 560],
   ["ferro-button", 340], ["cookie-jar", 580], ["tear-ticket", 340],
   ["swatch-fan", 520], ["window-seat", 620], ["thumbwheel", 400],
   ["patch-cable", 420], ["shredder", 500], ["cassette", 420],

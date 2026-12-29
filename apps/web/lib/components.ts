@@ -15,10 +15,31 @@ export type ComponentInfo = {
 
 export const COMPONENTS: ComponentInfo[] = [
   {
+    slug: "send-money", group: "Actions", name: "Send money", summary: "Hold to send. Light fills the card and leaves a receipt.",
+    why: "Money should not leave by accident, so you hold, and the light shows how far you are. Let go early and it drains away with nothing sent. When it is done, the same card becomes the receipt, so you never lose sight of what you just did.",
+    use: `<SendMoney\n  to="Maya Santos"\n  amount={1250}\n  details={[["From", "Everyday 4821"], ["Arrives", "In seconds"]]}\n  receipt={[["Paid from", "Everyday 4821"], ["Reference", "LP 7731 04"]]}\n  onSend={pay}\n/>`,
+    props: [["to", "string", "Who gets it"], ["amount, currency", "number, string", "Currency is a code such as USD or PHP"], ["details", "[label, value][]", "Lines before sending"], ["receipt", "[label, value][]", "Lines after. Same number as details"], ["onSend", "() => void", "Runs once, when the hold is complete"], ["state, onStateChange", "\"ready\" | \"sending\" | \"sent\"", "Optional, to run the card yourself"], ["hold", "number", "Milliseconds to hold. Default 1300"]],
+    keys: [["Hold Enter or Space", "Sends"], ["Let go early", "Nothing is sent"]], needs: ["motion"],
+  },
+  {
+    slug: "daylight-clock", group: "Pickers", name: "Daylight clock", summary: "A steel clock lit by the sun of the city it shows.",
+    why: "Nine in the morning and nine at night look the same on a normal clock. Here the dial is the sky, and the sun or moon moves round it, so you can see if someone is awake. The steel and the shadows of the hands follow that same sun. Turn the hour hand to try another time, and every city moves with it.",
+    use: `<DaylightClock\n  cities={[\n    { id: "manila", name: "Manila", zone: "Asia/Manila" },\n    { id: "lisbon", name: "Lisbon", zone: "Europe/Lisbon" },\n  ]}\n/>`,
+    props: [["cities", "{ id, name, zone }[]", "Two or three. zone is an IANA name such as Asia/Manila"], ["city, onCityChange", "string", "The city on the dial. Optional"], ["defaultCity", "string", "Default is the first"], ["size", "number", "Width of the clock. Default 272"]],
+    keys: [["Arrow keys", "15 minutes"], ["Page Up and Page Down", "One hour"], ["Home", "Back to now"]], needs: ["motion"],
+  },
+  {
+    slug: "storage-tank", group: "Status", name: "Storage tank", summary: "Storage as coloured liquids in one glass tank.",
+    why: "A bar chart tells you what is full. A tank also shows what happens when you empty something: that layer drains, the ones above drop, and everything swings until it rests. Move across the glass to stir it. Nothing is lost by trying, because the same button puts it back.",
+    use: `<StorageTank\n  capacity={128}\n  items={[\n    { id: "photos", name: "Photos", size: 31.4, color: "#12b886", clear: true },\n    { id: "bin", name: "Bin", size: 17.2, color: "#ff4d1f", clear: true },\n  ]}\n  onFreedChange={setFreed}\n/>`,
+    props: [["items", "TankItem[]", "id, name, size, color, and clear if it can be emptied. The first lies at the bottom"], ["capacity, unit", "number, string", "Size of the tank. Unit is GB by default"], ["freed, onFreedChange", "string[]", "What has been emptied. Optional"], ["selected, onSelectedChange", "string", "The layer that is lit. Optional"], ["title", "string", "Default Storage"]],
+    keys: [["Tab", "Moves through the layers"], ["Enter or Space", "Lights a layer, or empties it"]], needs: ["motion"],
+  },
+  {
     slug: "foil-cards", group: "Cards", name: "Foil cards", summary: "Numbers on foil that catches the light where you point.",
     why: "The shine is worked out from where your pointer is, so it feels like holding a card under a lamp. When a card comes to the front, light runs across it once, which tells you what moved. Swipe to change cards, or let go early and nothing happens.",
     use: `<FoilCards\n  label="Today"\n  cards={[\n    { id: "orders", label: "Orders", value: "318", note: "41 more than Monday", foil: "emerald" },\n    { id: "speed", label: "Page speed", value: "0.9", unit: "s", foil: "cobalt" },\n  ]}\n/>`,
-    props: [["cards", "FoilCard[]", "label, value and optional unit, note, tag and foil"], ["foil", "string | [string, string, string]", "emerald, cobalt, ember, rose, gold, or your own body, light and shade"], ["defaultIndex", "number", "The card in front at the start"], ["onIndexChange", "(index: number) => void", "Runs when another card comes forward"], ["width", "number", "Width of one card. Default 196"], ["label", "string", "Names the group"]],
+    props: [["cards", "FoilCard[]", "label, value and optional unit, note, tag and foil"], ["foil", "string | [string, string, string]", "emerald, cobalt, ember, rose, gold, or your own body, light and shade"], ["index, defaultIndex", "number", "The card in front. Set index yourself, or only where it starts"], ["onIndexChange", "(index: number) => void", "Runs when another card comes forward"], ["width", "number", "Width of one card. Default 196"], ["label", "string", "Names the group"]],
     keys: [["Left and Right", "Bring the next card forward"], ["Tab, then Enter", "Picks a card"]], needs: ["motion"],
   },
   {

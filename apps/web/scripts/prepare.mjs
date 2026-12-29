@@ -12,7 +12,7 @@ const write = (path, data) => writeFileSync(join(web, path), JSON.stringify(data
 
 const STEPS = ["sharp", "soft", "round"]
 const STYLES = ["cut", "duo", "line"]
-const UI = ["search", "copy", "check", "download", "sun", "moon", "monitor", "menu", "close", "arrow-right", "play", "plus", "minus", "chevron-down", "terminal", "code", "external", "trash", "home", "settings", "bell", "user", "folder", "calendar", "heart", "star", "mail", "lock", "camera", "image", "music", "globe", "bookmark", "chat", "cloud", "send", "link", "list", "cursor", "gift", "sliders", "wallet", "layers", "location"]
+const UI = ["search", "copy", "check", "download", "sun", "moon", "monitor", "menu", "close", "arrow-right", "play", "pause", "plus", "minus", "chevron-down", "terminal", "code", "external", "trash", "home", "settings", "bell", "user", "folder", "calendar", "heart", "star", "mail", "lock", "camera", "image", "music", "globe", "bookmark", "chat", "cloud", "send", "link", "list", "cursor", "gift", "sliders", "wallet", "layers", "location"]
 
 rmSync(join(web, "public/data"), { recursive: true, force: true })
 mkdirSync(join(web, "public/data"), { recursive: true })
